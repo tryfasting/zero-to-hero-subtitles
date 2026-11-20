@@ -46,8 +46,9 @@ So when we run this,
 
 11
 00:00:23,725 --> 00:00:27,266
-"AI knowledge brings prosperity
-for all to see, embrace its power."
+AI knowledge brings
+Prosperity for all to see,
+Embrace its power
 
 12
 00:00:28,166 --> 00:00:29,167
@@ -75,8 +76,9 @@ slightly different outcome.
 
 17
 00:00:42,411 --> 00:00:46,653
-"AI's power to grow, ignorance holds
-us back, learn, prosperity waits."
+AI's power to grow,
+Ignorance holds us back, learn,
+Prosperity waits
 
 18
 00:00:47,293 --> 00:00:50,054
@@ -339,7 +341,7 @@ It's called Tiny Shakespeare.
 
 73
 00:03:55,988 --> 00:03:58,709
-And what it is is basically
+And what it is basically
 it's a concatenation
 
 74
@@ -570,7 +572,7 @@ to do in this lecture
 
 121
 00:06:52,547 --> 00:06:57,149
-is I would like to basically write
+is basically write
 this repository from scratch.
 
 122
@@ -604,11 +606,11 @@ But my goal really here is to just
 make you understand and appreciate
 
 128
-00:07:18,679 --> 00:07:19,740
+00:07:18,679 --> 00:07:21,300
 how under the hood ChatGPT works.
 
 129
-00:07:19,820 --> 00:07:25,961
+00:07:23,000 --> 00:07:25,961
 And really, all that's required
 is a proficiency in Python.
 
@@ -1504,17 +1506,17 @@ There's one more dimension to care about,
 and that is the batch dimension.
 
 318
-00:18:12,757 --> 00:18:17,059
+00:18:12,757 --> 00:18:16,000
 And so as we're sampling
 these chunks of text,
 
 319
-00:18:17,139 --> 00:18:17,600
+00:18:16,080 --> 00:18:19,000
 every time we're going to feed them
 into a Transformer,
 
 320
-00:18:17,680 --> 00:18:22,021
+00:18:19,080 --> 00:18:22,021
 we're going to have many batches
 of multiple chunks of text
 
@@ -1684,11 +1686,11 @@ And so they all become a row
 in a 4 by 8 tensor.
 
 356
-00:20:29,599 --> 00:20:29,960
+00:20:29,000 --> 00:20:30,800
 So here's where I'm printing them.
 
 357
-00:20:30,040 --> 00:20:36,843
+00:20:31,000 --> 00:20:36,843
 When I sample a batch xb and yb,
 the inputs to the Transformer now are,
 
