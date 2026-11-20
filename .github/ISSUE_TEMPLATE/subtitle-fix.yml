@@ -1,0 +1,57 @@
+name: Subtitle Fix Report
+description: Report a typo, code/term mismatch, missing line, or sync issue in a subtitle file
+title: "[Fix] <lecture>: <short summary>"
+labels: ["subtitle-fix"]
+body:
+  - type: input
+    id: file
+    attributes:
+      label: Subtitle File
+      description: Lecture folder and `.srt` filename
+      placeholder: "7-lets-build-gpt-from-scratch-in-code-spelled-out/7. Let's build GPT： from scratch, in code, spelled out.srt"
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Timestamp / Cue #
+      description: Playback timestamp (HH:MM:SS) and/or cue number
+      placeholder: "01:25:50 (Cue #1569)"
+    validations:
+      required: true
+  - type: dropdown
+    id: code
+    attributes:
+      label: Error Code
+      description: See CONTRIBUTING.md for code definitions
+      options:
+        - "C1 — Misrecognition (wrong heard word)"
+        - "C2 — Code / Term (identifier, number, proper noun)"
+        - "C3 — Missing / Extra (omitted or hallucinated text)"
+        - "C4 — Punctuation / Split (meaning-changing punctuation or boundary)"
+        - "S1 — Sync (early, late, or duration issue)"
+        - "L1 — Line / Format (line break or length)"
+    validations:
+      required: true
+  - type: textarea
+    id: before
+    attributes:
+      label: Before (Current Subtitle)
+      placeholder: "And then I call it FeedForward and embed."
+    validations:
+      required: true
+  - type: textarea
+    id: after
+    attributes:
+      label: After (Suggested Fix)
+      placeholder: "And then I call it FeedForward(n_embd)."
+    validations:
+      required: true
+  - type: textarea
+    id: note
+    attributes:
+      label: Note (Optional)
+      description: Additional context or evidence
+      placeholder: "Spoken PyTorch module call."
+    validations:
+      required: false
