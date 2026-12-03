@@ -789,9277 +789,9272 @@ And that's the sort of like possible
 characters that the model can see or emit.
 
 167
-00:09:28,517 --> 00:09:28,738
-Okay.
-
-168
 00:09:28,818 --> 00:09:33,900
 So next, we would like to develop some
 strategy to tokenize the input text.
 
-169
+168
 00:09:33,980 --> 00:09:38,621
 Now, when people say tokenize,
 they mean convert the raw text as a string
 
-170
+169
 00:09:38,701 --> 00:09:44,923
 to some sequence of integers according
 to some vocabulary of possible elements.
 
-171
+170
 00:09:45,503 --> 00:09:49,464
 So as an example, here, we are going to be
 building a character-level language model.
 
-172
+171
 00:09:49,544 --> 00:09:52,884
 So we're simply going to be translating
 individual characters into integers.
 
-173
+172
 00:09:53,505 --> 00:09:57,105
 So let me show you a chunk of code
 that sort of does that for us.
 
-174
+173
 00:09:57,185 --> 00:09:59,606
 So we're building both the
 encoder and the decoder.
 
-175
+174
 00:10:00,206 --> 00:10:01,866
 And let me just talk through
 what's happening here.
 
-176
+175
 00:10:03,207 --> 00:10:06,367
 When we encode an arbitrary
 text like "hi there",
 
-177
+176
 00:10:06,447 --> 00:10:11,449
 we're going to receive a list of
 integers that represents that string.
 
-178
+177
 00:10:11,529 --> 00:10:13,629
 So for example, 46, 47, etc.
 
-179
+178
 00:10:14,469 --> 00:10:16,521
 And then we also have the reverse mapping.
 
-180
+179
 00:10:16,601 --> 00:10:21,843
 So we can take this list and decode
 it to get back the exact same string.
 
-181
+180
 00:10:22,383 --> 00:10:26,805
 So it's really just like a translation to
 integers and back for arbitrary string.
 
-182
+181
 00:10:26,885 --> 00:10:29,006
 And for us,
 it is done on a character level.
 
-183
+182
 00:10:30,087 --> 00:10:33,848
 Now, the way this was achieved is we
 just iterate over all the characters here
 
-184
+183
 00:10:33,928 --> 00:10:38,010
 and create a lookup table from the
 character to the integer and vice versa.
 
-185
+184
 00:10:38,090 --> 00:10:42,432
 And then to encode some string, we simply
 translate all the characters individually.
 
-186
+185
 00:10:42,512 --> 00:10:46,994
 And to decode it back, we use the reverse
 mapping and concatenate all of it.
 
-187
+186
 00:10:47,554 --> 00:10:52,457
 Now, this is only one of many possible
 encodings or many possible sort of tokenizers.
 
-188
+187
 00:10:52,537 --> 00:10:54,077
 And it's a very simple one.
 
-189
+188
 00:10:54,157 --> 00:10:57,399
 But there's many other schemas that
 people have come up with in practice.
 
-190
+189
 00:10:57,479 --> 00:10:59,880
 So for example, Google uses SentencePiece.
 
-191
+190
 00:11:00,881 --> 00:11:05,062
 So SentencePiece will also
 encode text into integers,
 
-192
+191
 00:11:05,142 --> 00:11:09,364
 but in a different schema and
 using a different vocabulary.
 
-193
+192
 00:11:09,444 --> 00:11:13,166
 And SentencePiece is a
 subword sort of tokenizer.
 
-194
+193
 00:11:13,246 --> 00:11:16,807
 And what that means is that
 you're not encoding entire words,
 
-195
+194
 00:11:16,887 --> 00:11:19,489
 but you're not also encoding
 individual characters.
 
-196
+195
 00:11:19,569 --> 00:11:22,190
 It's a subword unit level.
 
-197
+196
 00:11:22,270 --> 00:11:24,271
 And that's usually what's
 adopted in practice.
 
-198
+197
 00:11:24,351 --> 00:11:27,412
 For example, also OpenAI has
 this library called tiktoken
 
-199
+198
 00:11:27,492 --> 00:11:30,173
 that uses a byte pair encoding tokenizer.
 
-200
+199
 00:11:31,153 --> 00:11:32,614
 And that's what GPT uses.
 
-201
+200
 00:11:33,314 --> 00:11:38,757
 And you can also just encode words into,
 like "hello world", into a list of integers.
 
-202
+201
 00:11:38,837 --> 00:11:41,618
 So as an example,
 I'm using the tiktoken library here.
 
-203
+202
 00:11:42,218 --> 00:11:45,399
 I'm getting the encoding for GPT-2,
 or that was used for GPT-2.
 
-204
+203
 00:11:46,281 --> 00:11:52,243
 Instead of just having 65 possible characters
 or tokens, they have 50,000 tokens.
 
-205
+204
 00:11:52,884 --> 00:11:56,185
 And so when they encode the
 exact same string, "hi there",
 
-206
+205
 00:11:56,265 --> 00:11:58,806
 we only get a list of three integers.
 
-207
+206
 00:11:58,886 --> 00:12:01,627
 But those integers are
 not between 0 and 64.
 
-208
+207
 00:12:01,707 --> 00:12:06,809
 They are between 0 and 50,256.
 
-209
+208
 00:12:06,889 --> 00:12:11,932
 So basically you can trade off the
 codebook size and the sequence lengths.
 
-210
+209
 00:12:12,012 --> 00:12:16,193
 So you can have very long sequences of
 integers with very small vocabularies.
 
-211
+210
 00:12:16,273 --> 00:12:23,176
 Or you can have short sequences of
 integers with very large vocabularies.
 
-212
+211
 00:12:23,256 --> 00:12:27,858
 And so typically people use in
 practice these subword encodings.
 
-213
+212
 00:12:27,938 --> 00:12:29,901
 But I'd like to keep our
 tokenizer very simple.
 
-214
+213
 00:12:29,981 --> 00:12:32,181
 So we're using
 character-level tokenizer.
 
-215
+214
 00:12:32,762 --> 00:12:34,843
 And that means that we
 have very small codebooks.
 
-216
+215
 00:12:34,923 --> 00:12:37,564
 We have very simple encode
 and decode functions.
 
-217
+216
 00:12:38,184 --> 00:12:41,766
 But we do get very long
 sequences as a result.
 
-218
+217
 00:12:41,846 --> 00:12:44,187
 But that's the level at which we're
 going to stick with this lecture,
 
-219
+218
 00:12:44,267 --> 00:12:45,647
 because it's the simplest thing.
 
-220
+219
 00:12:45,727 --> 00:12:49,969
 Okay, so now that we have an encoder
 and a decoder, effectively a tokenizer,
 
-221
+220
 00:12:50,049 --> 00:12:52,990
 we can tokenize the entire
 training set of Shakespeare.
 
-222
+221
 00:12:53,070 --> 00:12:54,991
 So here's a chunk of code that does that.
 
-223
+222
 00:12:55,531 --> 00:12:57,332
 And I'm going to start to
 use the PyTorch library,
 
-224
+223
 00:12:57,412 --> 00:13:00,453
 and specifically the torch.tensor
 from the PyTorch library.
 
-225
+224
 00:13:01,094 --> 00:13:05,055
 So we're going to take all of the
 text in Tiny Shakespeare, encode it,
 
-226
+225
 00:13:05,135 --> 00:13:09,077
 and then wrap it into a
 torch.tensor to get the data tensor.
 
-227
+226
 00:13:09,157 --> 00:13:13,419
 So here's what the data tensor looks like when
 I look at just the first 1,000 characters,
 
-228
+227
 00:13:13,499 --> 00:13:14,999
 or the 1,000 elements of it.
 
-229
+228
 00:13:15,660 --> 00:13:18,121
 So we see that we have a
 massive sequence of integers.
 
-230
+229
 00:13:18,201 --> 00:13:22,082
 And this sequence of integers here
 is basically an identical translation
 
-231
+230
 00:13:22,162 --> 00:13:24,002
 of the first 1,000 characters here.
 
-232
+231
 00:13:25,422 --> 00:13:28,463
 So I believe, for example,
 that 0 is a newline character,
 
-233
+232
 00:13:28,543 --> 00:13:31,704
 and maybe 1 is a space.
 Not 100% sure.
 
-234
+233
 00:13:31,784 --> 00:13:35,365
 But from now on, the entire
 dataset of text is re-represented.
 
-235
+234
 00:13:35,445 --> 00:13:39,405
 It's just stretched out as a single,
 very large sequence of integers.
 
-236
+235
 00:13:40,326 --> 00:13:42,506
 Let me do one more thing
 before we move on here.
 
-237
+236
 00:13:42,586 --> 00:13:46,667
 I'd like to separate out our dataset
 into a train and a validation split.
 
-238
+237
 00:13:47,207 --> 00:13:51,508
 So in particular, we're going to
 take the first 90% of the dataset,
 
-239
+238
 00:13:51,588 --> 00:13:53,989
 and consider that to be the
 training data for the Transformer.
 
-240
+239
 00:13:54,069 --> 00:13:59,141
 And we're going to withhold the last 10%
 at the end of it to be the validation data.
 
-241
+240
 00:13:59,221 --> 00:14:02,542
 And this will help us understand
 to what extent our model is overfitting.
 
-242
+241
 00:14:02,622 --> 00:14:06,284
 So we're going to basically hide
 and keep the validation data on the side,
 
-243
+242
 00:14:06,364 --> 00:14:08,525
 because we don't want
 just a perfect memorization
 
-244
+243
 00:14:08,605 --> 00:14:10,526
 of this exact Shakespeare.
 
-245
+244
 00:14:10,606 --> 00:14:14,768
 We want a neural network that sort
 of creates Shakespeare-like text.
 
-246
+245
 00:14:14,848 --> 00:14:17,489
 And so it should be fairly likely
 for it to produce
 
-247
+246
 00:14:17,989 --> 00:14:22,971
 the actual stowed-away
 true Shakespeare text.
 
-248
+247
 00:14:24,232 --> 00:14:27,313
 And so we're going to use this
 to get a sense of the overfitting.
 
-249
+248
 00:14:27,393 --> 00:14:30,915
 Okay, so now we would like to start
 plugging these text sequences
 
-250
+249
 00:14:30,995 --> 00:14:35,196
 or integer sequences into the Transformer so
 that it can train and learn those patterns.
 
-251
+250
 00:14:35,897 --> 00:14:39,038
 Now, the important thing to realize is
 we're never going to actually
 
-252
+251
 00:14:39,118 --> 00:14:41,821
 feed entire text into a Transformer
 all at once.
 
-253
+252
 00:14:41,901 --> 00:14:45,122
 That would be computationally
 very expensive and prohibitive.
 
-254
+253
 00:14:45,202 --> 00:14:48,044
 So when we actually train a Transformer
 on a lot of these datasets,
 
-255
+254
 00:14:48,124 --> 00:14:50,385
 we only work with chunks of the dataset.
 
-256
+255
 00:14:50,465 --> 00:14:53,826
 And when we train the Transformer,
 we basically sample random little chunks
 
-257
+256
 00:14:53,906 --> 00:14:57,548
 out of the training set
 and train on just chunks at a time.
 
-258
+257
 00:14:57,628 --> 00:15:00,729
-And these chunks have basically
-some kind of a length.
+And these chunks have
+some kind of length.
 
-259
+258
 00:15:01,370 --> 00:15:02,910
 And some maximum length.
 
-260
+259
 00:15:03,471 --> 00:15:06,712
 Now, the maximum length typically,
 at least in the code I usually write,
 
-261
+260
 00:15:06,792 --> 00:15:07,853
 is called block_size.
 
-262
+261
 00:15:08,953 --> 00:15:13,295
 You can find it under different names like
 context length or something like that.
 
-263
+262
 00:15:13,375 --> 00:15:15,416
 Let's start with the block_size of just 8.
 
-264
+263
 00:15:15,496 --> 00:15:18,498
 And let me look at
 the first train data characters.
 
-265
+264
 00:15:18,578 --> 00:15:20,479
 The first block_size plus one characters.
 
-266
+265
 00:15:20,559 --> 00:15:22,559
 I'll explain why plus one in a second.
 
-267
+266
 00:15:23,780 --> 00:15:28,481
 So this is the first 9 characters
 in the sequence, in the training set.
 
-268
+267
 00:15:29,182 --> 00:15:32,682
 Now what I'd like to point out is that
 when you sample a chunk of data like this,
 
-269
+268
 00:15:32,762 --> 00:15:35,623
 so say these 9 characters
 out of the training set,
 
-270
+269
 00:15:36,243 --> 00:15:39,204
 this actually has
 multiple examples packed into it.
 
-271
+270
 00:15:39,944 --> 00:15:42,924
 And that's because
 all of these characters follow each other.
 
-272
+271
 00:15:43,585 --> 00:15:49,106
 And so what this thing is going to say
 when we plug it into a Transformer is
 
-273
+272
 00:15:49,186 --> 00:15:51,746
 we're going to actually simultaneously
 train it to make prediction
 
-274
+273
 00:15:51,826 --> 00:15:53,367
 at every one of these positions.
 
-275
+274
 00:15:54,207 --> 00:15:59,668
 Now, in a chunk of 9 characters,
 there's actually 8 individual examples
 
-276
+275
 00:15:59,748 --> 00:16:00,588
 packed in there.
 
-277
+276
 00:16:01,188 --> 00:16:05,769
 So there's the example that
 when in the context of 18,
 
-278
+277
 00:16:05,849 --> 00:16:07,990
 47 likely comes next.
 
-279
+278
 00:16:08,070 --> 00:16:11,831
 In the context of 18 and 47,
 56 comes next.
 
-280
+279
 00:16:11,911 --> 00:16:17,192
 In the context of 18, 47, 56,
 57 can come next, and so on.
 
-281
+280
 00:16:17,272 --> 00:16:19,693
 So that's the 8 individual examples.
 
-282
+281
 00:16:19,773 --> 00:16:21,473
 Let me actually spell it out with code.
 
-283
+282
 00:16:22,674 --> 00:16:24,454
 So here's a chunk of code to illustrate.
 
-284
+283
 00:16:25,214 --> 00:16:27,175
 x are the inputs to the Transformer.
 
-285
+284
 00:16:27,255 --> 00:16:29,535
 It will just be
 the first block_size characters.
 
-286
+285
 00:16:30,455 --> 00:16:34,136
 y will be the next block_size characters.
 
-287
+286
 00:16:34,216 --> 00:16:36,117
 So it's offset by 1.
 
-288
+287
 00:16:36,197 --> 00:16:40,678
 And that's because y are the targets
 for each position in the input.
 
-289
+288
 00:16:41,438 --> 00:16:44,879
 And then here I'm iterating
 over all the block_size of 8.
 
-290
+289
 00:16:44,959 --> 00:16:47,519
 And the context is always
 all the characters in x
 
-291
+290
 00:16:48,259 --> 00:16:49,940
 up to t and including t.
 
-292
+291
 00:16:50,781 --> 00:16:56,043
 And the target is always the t-th
 character, but in the targets array y.
 
-293
+292
 00:16:56,123 --> 00:16:57,103
 So let me just run this.
 
-294
+293
 00:16:58,384 --> 00:17:01,185
 And basically
 it spells out what I said in words.
 
-295
+294
 00:17:01,265 --> 00:17:05,287
 These are the 8 examples
 hidden in a chunk of 9 characters
 
-296
+295
 00:17:05,367 --> 00:17:09,048
 that we sampled from the training set.
 
-297
+296
 00:17:10,089 --> 00:17:11,690
 I want to mention one more thing.
 
-298
+297
 00:17:11,770 --> 00:17:16,572
 We train on all the 8 examples here
 with context between 1
 
-299
+298
 00:17:16,652 --> 00:17:18,913
 all the way up
 to context of block_size.
 
-300
+299
 00:17:18,993 --> 00:17:21,194
 And we train on that
 not just for computational reasons
 
-301
+300
 00:17:21,274 --> 00:17:23,655
 because we happen to have the sequence
 already or something like that.
 
-302
+301
 00:17:23,735 --> 00:17:25,836
 It's not just done for efficiency.
 
-303
+302
 00:17:25,916 --> 00:17:30,118
 It's also done to make
 the Transformer network be used
 
-304
+303
 00:17:30,198 --> 00:17:35,400
 to seeing contexts all the way from as
 little as 1 all the way to block_size.
 
-305
+304
 00:17:35,961 --> 00:17:39,422
 And we'd like the Transformer to be
 used to seeing everything in between.
 
-306
+305
 00:17:39,502 --> 00:17:41,583
 And that's going to be useful later
 during inference
 
-307
+306
 00:17:41,663 --> 00:17:45,145
 because while we're sampling,
 we can start the sampling generation
 
-308
+307
 00:17:45,225 --> 00:17:47,486
 with as little as 1 character of context.
 
-309
+308
 00:17:47,566 --> 00:17:49,987
 And the Transformer knows
 how to predict the next character
 
-310
+309
 00:17:50,067 --> 00:17:52,668
 with all the way up to just context of 1.
 
-311
+310
 00:17:52,748 --> 00:17:55,249
 And so then it can predict
 everything up to block_size.
 
-312
+311
 00:17:55,329 --> 00:17:57,750
 And after block_size,
 we have to start truncating
 
-313
+312
 00:17:57,830 --> 00:18:02,272
 because the Transformer will never receive
 more than block_size inputs
 
-314
+313
 00:18:02,352 --> 00:18:03,733
 when it's predicting the next character.
 
-315
+314
 00:18:04,633 --> 00:18:07,734
 Okay, so we've looked at the
 time dimension of the tensors
 
-316
+315
 00:18:07,814 --> 00:18:09,435
 that are going to be feeding
 into the Transformer.
 
-317
+316
 00:18:09,515 --> 00:18:12,677
 There's one more dimension to care about,
 and that is the batch dimension.
 
-318
+317
 00:18:12,757 --> 00:18:16,000
 And so as we're sampling
 these chunks of text,
 
-319
+318
 00:18:16,080 --> 00:18:19,000
 every time we're going to feed them
 into a Transformer,
 
-320
+319
 00:18:19,080 --> 00:18:22,021
 we're going to have many batches
 of multiple chunks of text
 
-321
+320
 00:18:22,101 --> 00:18:24,481
 that are all like stacked up
 in a single tensor.
 
-322
+321
 00:18:24,561 --> 00:18:28,282
 And that's just done for efficiency,
 just so that we can keep the GPUs busy
 
-323
+322
 00:18:28,362 --> 00:18:32,923
 because they are very good
 at parallel processing of data.
 
-324
+323
 00:18:33,003 --> 00:18:36,764
 And so we just want to process
 multiple chunks all at the same time.
 
-325
+324
 00:18:36,844 --> 00:18:38,904
 But those chunks are processed
 completely independently,
 
-326
+325
 00:18:38,984 --> 00:18:41,385
 they don't talk to each other, and so on.
 
-327
+326
 00:18:41,465 --> 00:18:44,886
 So let me basically just generalize this
 and introduce a batch dimension.
 
-328
+327
 00:18:44,966 --> 00:18:46,146
 Here's a chunk of code.
 
-329
+328
 00:18:47,246 --> 00:18:49,687
 Let me just run it, and then I'm
 going to explain what it does.
 
-330
+329
 00:18:51,747 --> 00:18:55,128
 So here, because we're going to start
 sampling random locations in the datasets
 
-331
+330
 00:18:55,208 --> 00:18:56,228
 to pull chunks from,
 
-332
+331
 00:18:56,768 --> 00:19:00,989
 I am setting the seed
 in the random number generator
 
-333
+332
 00:19:01,069 --> 00:19:04,171
 so that the numbers I see here are going
 to be the same numbers you see later
 
-334
+333
 00:19:04,251 --> 00:19:05,491
 if you try to reproduce this.
 
-335
+334
 00:19:06,372 --> 00:19:10,013
 Now the batch_size here is how many
 independent sequences we are processing
 
-336
+335
 00:19:10,093 --> 00:19:12,454
 every forward-backward pass
 of the Transformer.
 
-337
+336
 00:19:13,695 --> 00:19:16,576
 The block_size, as I explained,
 is the maximum context length
 
-338
+337
 00:19:16,656 --> 00:19:18,297
 to make those predictions.
 
-339
+338
 00:19:18,377 --> 00:19:22,859
 So let's say batch_size 4, block_size 8,
 and then here's how we get batch
 
-340
+339
 00:19:22,939 --> 00:19:24,640
 for any arbitrary split.
 
-341
+340
 00:19:24,720 --> 00:19:27,601
 If the split is a training split,
 then we're going to look at train_data,
 
-342
+341
 00:19:27,681 --> 00:19:28,821
 otherwise at val_data.
 
-343
+342
 00:19:29,942 --> 00:19:32,263
 That gives us the data array.
 
-344
+343
 00:19:32,783 --> 00:19:36,745
 And then when I generate random positions
 to grab a chunk out of,
 
-345
+344
 00:19:37,325 --> 00:19:42,727
 I actually generate batch_size number
 of random offsets.
 
-346
+345
 00:19:43,248 --> 00:19:47,811
 So because this is 4,
 ix is going to be 4 numbers
 
-347
+346
 00:19:47,891 --> 00:19:52,171
 that are randomly generated between 0
 and len of data minus block_size.
 
-348
+347
 00:19:52,251 --> 00:19:54,612
 So it's just random offsets
 into the training set.
 
-349
+348
 00:19:55,772 --> 00:20:00,353
 And then x, as I explained,
 are the first block_size characters
 
-350
+349
 00:20:00,433 --> 00:20:01,713
 starting at i.
 
-351
+350
 00:20:02,634 --> 00:20:08,235
 The y are the offset by 1 of that,
 so just add plus 1.
 
-352
+351
 00:20:08,315 --> 00:20:13,016
 And then we're going to get those chunks
 for every one of integers i in ix
 
-353
+352
 00:20:13,516 --> 00:20:19,717
 and use a torch.stack to take all those
 one-dimensional tensors, as we saw here,
 
-354
+353
 00:20:20,418 --> 00:20:24,038
 and we're going to stack them up as rows.
 
-355
+354
 00:20:25,019 --> 00:20:28,879
 And so they all become a row
 in a 4 by 8 tensor.
 
-356
+355
 00:20:29,634 --> 00:20:30,973
 So here's where I'm printing them.
 
-357
+356
 00:20:31,891 --> 00:20:36,843
 When I sample a batch xb and yb,
 the inputs to the Transformer now are,
 
-358
+357
 00:20:37,684 --> 00:20:44,327
 the input x is the 4 by 8 tensor,
 four rows of eight columns,
 
-359
+358
 00:20:45,047 --> 00:20:48,128
 and each one of these
 is a chunk of the training set.
 
-360
+359
 00:20:49,589 --> 00:20:53,471
 And then the targets here
 are in the associated array y,
 
-361
+360
 00:20:53,551 --> 00:20:56,192
 and they will come in to the Transformer
 all the way at the end
 
-362
+361
 00:20:56,692 --> 00:20:58,913
 to create the loss function.
 
-363
+362
 00:20:59,493 --> 00:21:03,815
 So they will give us the correct answer
 for every single position inside x.
 
-364
+363
 00:21:04,756 --> 00:21:07,497
 And then these are the four
 independent rows.
 
-365
+364
 00:21:08,897 --> 00:21:13,881
 So spelled out, as we did before,
 this 4 by 8 array
 
-366
+365
 00:21:13,961 --> 00:21:17,023
 contains a total of 32 examples,
 
-367
+366
 00:21:17,103 --> 00:21:20,284
 and they're completely independent
 as far as the Transformer is concerned.
 
-368
+367
 00:21:22,065 --> 00:21:29,108
 So when the input is 24, the target is 43,
 or rather 43 here in the y array.
 
-369
+368
 00:21:29,188 --> 00:21:33,010
 When the input is 24, 43,
 the target is 58.
 
-370
+369
 00:21:33,090 --> 00:21:35,931
 When the input is 24, 43, 58,
 the target is 5, etc.
 
-371
+370
 00:21:36,692 --> 00:21:41,111
 Or like when it is a 52, 58, 1,
 the target is 58.
 
-372
+371
 00:21:41,727 --> 00:21:44,235
 So you can sort of see this spelled out.
 
-373
+372
 00:21:44,315 --> 00:21:49,618
 These are the 32 independent examples
 packed into a single batch of the input x.
 
-374
+373
 00:21:50,118 --> 00:21:53,079
 And then the desired targets are in y.
 
-375
+374
 00:21:53,881 --> 00:22:00,764
 And so now this integer tensor of x
 is going to feed into the Transformer.
 
-376
+375
 00:22:01,404 --> 00:22:05,086
 And that Transformer is going to
 simultaneously process all these examples
 
-377
+376
 00:22:05,166 --> 00:22:10,148
 and then look up the correct integers
 to predict in every one of these positions
 
-378
+377
 00:22:10,228 --> 00:22:11,729
 in the tensor y.
 
-379
+378
 00:22:11,809 --> 00:22:15,791
 Okay, so now that we have our batch of input
 that we'd like to feed into a Transformer,
 
-380
+379
 00:22:15,871 --> 00:22:18,912
 let's start basically feeding this
 into neural networks.
 
-381
+380
 00:22:18,992 --> 00:22:21,853
 Now we're going to start off
 with the simplest possible neural network,
 
-382
+381
 00:22:21,933 --> 00:22:23,794
 which in the case of language modeling,
 in my opinion,
 
-383
+382
 00:22:23,874 --> 00:22:25,355
 is the bigram language model.
 
-384
+383
 00:22:25,435 --> 00:22:29,756
 And we've covered the bigram language model
 in my makemore series in a lot of depth.
 
-385
+384
 00:22:29,836 --> 00:22:32,077
 And so here I'm going
 to sort of go faster.
 
-386
+385
 00:22:32,157 --> 00:22:34,779
 And let's just implement
 the PyTorch module directly
 
-387
+386
 00:22:34,859 --> 00:22:36,819
 that implements
 the bigram language model.
 
-388
+387
 00:22:37,841 --> 00:22:43,322
 So I'm importing the PyTorch nn.Module
 for reproducibility.
 
-389
+388
 00:22:44,182 --> 00:22:46,262
 And then here I'm constructing
 a BigramLanguageModel,
 
-390
+389
 00:22:46,342 --> 00:22:47,903
 which is a subclass of nn.Module.
 
-391
+390
 00:22:49,083 --> 00:22:52,944
 And then I'm calling it and I'm
 passing in the inputs and the targets.
 
-392
+391
 00:22:53,784 --> 00:22:54,724
 And I'm just printing.
 
-393
+392
 00:22:55,244 --> 00:22:59,005
 Now when the inputs and targets come here,
 you see that I'm just taking the index,
 
-394
+393
 00:22:59,585 --> 00:23:02,906
 the inputs x here,
 which I renamed to idx.
 
-395
+394
 00:23:02,986 --> 00:23:05,327
 And I'm just passing them
 into this token embedding table.
 
-396
+395
 00:23:06,167 --> 00:23:08,967
 So what's going on here is that
 here in the constructor,
 
-397
+396
 00:23:09,528 --> 00:23:11,448
 we are creating a token embedding table.
 
-398
+397
 00:23:12,028 --> 00:23:14,849
 And it is of size
 vocab_size by vocab_size.
 
-399
+398
 00:23:16,409 --> 00:23:19,090
 And we're using nn.Embedding,
 which is a very thin wrapper
 
-400
+399
 00:23:19,170 --> 00:23:23,551
 around basically a tensor of shape
 vocab_size by vocab_size.
 
-401
+400
 00:23:24,131 --> 00:23:27,452
 And what's happening here is that
 when we pass idx here,
 
-402
+401
 00:23:27,532 --> 00:23:31,833
 every single integer in our input
 is going to refer to this embedding table
 
-403
+402
 00:23:31,913 --> 00:23:34,914
 and is going to pluck out a row
 of that embedding table
 
-404
+403
 00:23:34,994 --> 00:23:36,174
 corresponding to its index.
 
-405
+404
 00:23:36,694 --> 00:23:41,355
 So 24 here will go to the embedding table
 and will pluck out the 24th row.
 
-406
+405
 00:23:41,935 --> 00:23:45,576
 And then 43 will go here
 and pluck out the 43rd row, etc.
 
-407
+406
 00:23:46,216 --> 00:23:52,617
 And then PyTorch is going to arrange all
 this into a batch by time by channel tensor.
 
-408
+407
 00:23:52,697 --> 00:23:58,499
 In this case, batch is 4, time is 8,
 and C, which is the channels,
 
-409
+408
 00:23:58,579 --> 00:24:00,899
 is vocab_size or 65.
 
-410
+409
 00:24:00,979 --> 00:24:03,020
 And so we're just going to pluck out
 all those rows,
 
-411
+410
 00:24:03,100 --> 00:24:05,081
 arrange them in a B by T by C.
 
-412
+411
 00:24:05,781 --> 00:24:08,181
 And now we're going to interpret this
 as the logits,
 
-413
+412
 00:24:08,261 --> 00:24:12,082
 which are basically the scores
 for the next character in a sequence.
 
-414
+413
 00:24:12,642 --> 00:24:15,843
 And so what's happening here is,
 we are predicting what comes next
 
-415
+414
 00:24:15,923 --> 00:24:19,944
 based on just the individual identity
 of a single token.
 
-416
+415
 00:24:20,024 --> 00:24:23,925
 And you can do that because I mean,
 currently, the tokens are not talking
 
-417
+416
 00:24:24,005 --> 00:24:27,006
 to each other, and they're not seeing
 any context except for they're just seeing
 
-418
+417
 00:24:27,086 --> 00:24:30,966
 themselves. So I'm a token number 5.
 
-419
+418
 00:24:31,046 --> 00:24:33,587
 And then I can actually make
 pretty decent predictions
 
-420
+419
 00:24:33,667 --> 00:24:36,648
 about what comes next,
 just by knowing that I'm token 5,
 
-421
+420
 00:24:36,728 --> 00:24:42,589
 because some characters follow
 other characters in typical scenarios.
 
-422
+421
 00:24:42,669 --> 00:24:46,231
 So we saw a lot of this in a lot
 more depth in the makemore series.
 
-423
+422
 00:24:46,311 --> 00:24:50,172
 And here if I just run this,
 then we currently get the predictions,
 
-424
+423
 00:24:50,252 --> 00:24:55,375
 the scores, the logits
 for every one of the 4 by 8 positions.
 
-425
+424
 00:24:55,455 --> 00:24:57,556
 Now that we've made predictions
 about what comes next,
 
-426
+425
 00:24:57,636 --> 00:24:59,416
 we'd like to evaluate the loss function.
 
-427
+426
 00:24:59,496 --> 00:25:03,298
 And so in makemore series, we saw that
 a good way to measure a loss
 
-428
+427
 00:25:03,378 --> 00:25:07,840
 or like a quality of the predictions is
 to use the negative log likelihood loss,
 
-429
+428
 00:25:07,920 --> 00:25:10,961
 which is also implemented in PyTorch
 under the name cross_entropy.
 
-430
+429
 00:25:11,762 --> 00:25:16,164
 So what we'd like to do here is
 loss is the cross_entropy
 
-431
+430
 00:25:16,244 --> 00:25:18,485
 on the predictions and the targets.
 
-432
+431
 00:25:18,565 --> 00:25:22,626
 And so this measures the quality
 of the logits with respect to the targets.
 
-433
+432
 00:25:22,706 --> 00:25:25,588
 In other words, we have the
 identity of the next character.
 
-434
+433
 00:25:25,668 --> 00:25:29,971
 So how well are we predicting
 the next character based on the logits?
 
-435
+434
 00:25:30,051 --> 00:25:34,953
 And intuitively,
 the correct dimension of logits,
 
-436
+435
 00:25:36,253 --> 00:25:38,894
 depending on whatever the target is,
 should have a very high number.
 
-437
+436
 00:25:38,974 --> 00:25:41,836
 And all the other dimensions
 should be very low number, right?
 
-438
+437
 00:25:42,636 --> 00:25:45,657
 Now, the issue is that this won't
-actually-- this is what we want.
+actually—this is what we want.
 
-439
+438
 00:25:45,737 --> 00:25:48,619
 We want to basically output
 the logits and the loss.
 
-440
+439
 00:25:51,000 --> 00:25:51,740
 This is what we want.
 
-441
+440
 00:25:51,820 --> 00:25:55,301
 But unfortunately,
 this won't actually run.
 
-442
+441
 00:25:55,982 --> 00:26:00,604
 We get an error message.
 But intuitively, we want to measure this.
 
-443
+442
 00:26:00,684 --> 00:26:05,826
 Now, when we go to the PyTorch
 cross_entropy documentation here,
 
-444
+443
 00:26:07,527 --> 00:26:10,808
 we're trying to call the cross_entropy
 in its functional form.
 
-445
+444
 00:26:10,888 --> 00:26:13,389
 So that means we don't have to
 create like a module for it.
 
-446
+445
 00:26:14,231 --> 00:26:17,811
 But here, when we go to the documentation,
 you have to look into the details
 
-447
+446
 00:26:17,891 --> 00:26:20,232
 of how PyTorch expects these inputs.
 
-448
+447
 00:26:20,312 --> 00:26:23,613
 And basically, the issue here is
 PyTorch expects,
 
-449
+448
 00:26:23,693 --> 00:26:25,813
 if you have multidimensional input,
 which we do,
 
-450
+449
 00:26:25,893 --> 00:26:28,394
 because we have a B by T by C tensor,
 
-451
+450
 00:26:28,474 --> 00:26:33,855
 then it actually really wants the channels
 to be the second dimension here.
 
-452
+451
 00:26:36,615 --> 00:26:41,256
 So basically, it wants a B by C by T
 instead of a B by T by C.
 
-453
+452
 00:26:42,116 --> 00:26:47,678
 And so it's just the details of how
 PyTorch treats these kinds of inputs.
 
-454
+453
 00:26:47,758 --> 00:26:50,558
 And so we don't actually want
 to deal with that.
 
-455
+454
 00:26:50,638 --> 00:26:54,299
 So what we're going to do instead is we
 need to basically reshape our logits.
 
-456
+455
 00:26:54,379 --> 00:26:57,221
 So here's what I like to do.
 I like to basically give names
 
-457
+456
 00:26:57,301 --> 00:26:58,281
 to the dimensions.
 
-458
+457
 00:26:58,361 --> 00:27:02,043
 So logits.shape is B by T by C
 and unpack those numbers.
 
-459
+458
 00:27:02,583 --> 00:27:06,325
 And then let's say that
 logits equals logits.view.
 
-460
+459
 00:27:07,185 --> 00:27:10,647
 And we want it to be a B times T by C.
 
-461
+460
 00:27:10,727 --> 00:27:12,128
 So just a two-dimensional array.
 
-462
+461
 00:27:13,929 --> 00:27:19,771
 So we're going to take
 all of these positions here,
 
-463
+462
 00:27:19,851 --> 00:27:22,713
 and we're going to stretch them out
 in a one-dimensional sequence
 
-464
+463
 00:27:23,714 --> 00:27:26,795
 and preserve the channel dimension
 as the second dimension.
 
-465
+464
 00:27:27,816 --> 00:27:30,657
 So we're just stretching out the array
 so it's two-dimensional.
 
-466
+465
 00:27:30,737 --> 00:27:34,699
 And in that case, it's going to better
 conform to what PyTorch expects
 
-467
+466
 00:27:34,779 --> 00:27:35,679
 in its dimensions.
 
-468
+467
 00:27:36,300 --> 00:27:43,300
 Now we have to do the same to targets because
 currently targets are of shape B by T,
 
-469
+468
 00:27:44,602 --> 00:27:48,003
 and we want it to be just B times T.
 So one-dimensional.
 
-470
+469
 00:27:48,503 --> 00:27:51,824
 Now, alternatively,
 you could always still just do -1
 
-471
+470
 00:27:51,904 --> 00:27:55,304
 because PyTorch will guess what this
 should be if you want to lay it out.
 
-472
+471
 00:27:55,384 --> 00:27:57,305
 But let me just be explicit
 and say B times T.
 
-473
+472
 00:27:58,185 --> 00:28:02,766
 Once we've reshaped this,
 it will match the cross-entropy case.
 
-474
+473
 00:28:02,846 --> 00:28:04,746
 And then we should be able
 to evaluate our loss.
 
-475
+474
 00:28:07,027 --> 00:28:10,828
 Okay, so with that right now,
 and we can do loss.
 
-476
+475
 00:28:10,908 --> 00:28:14,588
 And so currently we see that
 the loss is 4.87.
 
-477
+476
 00:28:14,668 --> 00:28:18,949
 Now, because we have 65 possible
 vocabulary elements,
 
-478
+477
 00:28:19,029 --> 00:28:21,090
 we can actually guess
 at what the loss should be.
 
-479
+478
 00:28:21,621 --> 00:28:24,842
 And in particular,
 we covered negative log likelihood
 
-480
+479
 00:28:24,922 --> 00:28:25,802
 in a lot of detail.
 
-481
+480
 00:28:25,882 --> 00:28:32,882
 We are expecting log or ln of 1 over 65
 and negative of that.
 
-482
+481
 00:28:33,846 --> 00:28:37,447
 So we're expecting the loss
 to be about 4.17,
 
-483
+482
 00:28:37,527 --> 00:28:39,188
 but we're getting 4.87.
 
-484
+483
 00:28:39,268 --> 00:28:41,089
 And so that's telling us
 that the initial predictions
 
-485
+484
 00:28:41,169 --> 00:28:42,970
 are not super diffuse.
 
-486
+485
 00:28:43,050 --> 00:28:46,011
 They've got a little bit of entropy.
 And so we're guessing wrong.
 
-487
+486
 00:28:47,132 --> 00:28:52,114
 So yes, but actually
 we are able to evaluate the loss.
 
-488
+487
 00:28:52,674 --> 00:28:57,016
 Okay, so now that we can evaluate
 the quality of the model on some data,
 
-489
+488
 00:28:57,096 --> 00:28:59,177
 we'd like to also be able
 to generate from the model.
 
-490
+489
 00:28:59,257 --> 00:29:01,018
 So let's do the generation.
 
-491
+490
 00:29:01,098 --> 00:29:02,938
 Now I'm going to go again
 a little bit faster here,
 
-492
+491
 00:29:03,018 --> 00:29:05,221
 because I covered all this already
 in the previous videos.
 
-493
+492
 00:29:05,301 --> 00:29:10,123
 So here's a generate function
 for the model.
 
-494
+493
 00:29:12,344 --> 00:29:16,705
 So we take the same kind
 of input idx here.
 
-495
+494
 00:29:17,406 --> 00:29:24,048
 And basically this is the current context
 of some characters in a batch,
 
-496
+495
 00:29:24,128 --> 00:29:27,350
 in some batch. So it's also B by T.
 
-497
+496
 00:29:27,430 --> 00:29:30,731
 And the job of generate is to basically
 take this B by T
 
-498
+497
 00:29:30,811 --> 00:29:33,593
 and extend it to B by T plus 1,
 plus 2, plus 3.
 
-499
+498
 00:29:33,673 --> 00:29:37,414
 And so basically it continues the
 generation in all the batch dimensions,
 
-500
+499
 00:29:37,494 --> 00:29:40,356
 in the time dimension. So that's its job.
 
-501
+500
 00:29:40,436 --> 00:29:42,376
 And it will do that for max_new_tokens.
 
-502
+501
 00:29:43,037 --> 00:29:45,758
 So you can see here on the bottom,
 there's going to be some stuff here.
 
-503
+502
 00:29:45,838 --> 00:29:49,701
 But on the bottom,
 whatever is predicted is concatenated
 
-504
+503
 00:29:49,781 --> 00:29:52,982
 on top of the previous idx
 along the first dimension,
 
-505
+504
 00:29:53,062 --> 00:29:56,524
 which is the time dimension
 to create a B by T plus 1.
 
-506
+505
 00:29:56,604 --> 00:29:58,144
 So that becomes the new idx.
 
-507
+506
 00:29:58,224 --> 00:30:01,826
 So the job of generate is to take
 a B by T and make it a B by T plus 1,
 
-508
+507
 00:30:01,906 --> 00:30:05,727
 plus 2, plus 3, as many as we want,
 max_new_tokens.
 
-509
+508
 00:30:05,807 --> 00:30:07,588
 So this is the generation from the model.
 
-510
+509
 00:30:08,249 --> 00:30:10,730
 Now inside the generation,
 what are we doing?
 
-511
+510
 00:30:10,810 --> 00:30:14,331
 We're taking the current indices,
 we're getting the predictions.
 
-512
+511
 00:30:14,411 --> 00:30:17,192
 So those are in the logits.
 
-513
+512
 00:30:18,013 --> 00:30:19,953
 And then the loss here
 is going to be ignored,
 
-514
+513
 00:30:20,033 --> 00:30:23,675
 because we're not using that,
 and we have no targets
 
-515
+514
 00:30:23,755 --> 00:30:27,216
 that are sort of ground truth targets
 that we're going to be comparing with.
 
-516
+515
 00:30:28,577 --> 00:30:32,519
 Then once we get the logits,
 we are only focusing on the last step.
 
-517
+516
 00:30:32,599 --> 00:30:34,741
 So instead of a B by T by C,
 
-518
+517
 00:30:34,821 --> 00:30:39,543
 we're going to pluck out the -1,
 the last element in the time dimension,
 
-519
+518
 00:30:40,083 --> 00:30:42,104
 because those are the predictions
 for what comes next.
 
-520
+519
 00:30:42,644 --> 00:30:43,925
 So that gives us the logits,
 
-521
+520
 00:30:44,005 --> 00:30:46,986
 which we then convert to probabilities
 via softmax.
 
-522
+521
 00:30:47,546 --> 00:30:50,628
 And then we use torch.multinomial
 to sample from those probabilities.
 
-523
+522
 00:30:50,708 --> 00:30:53,309
 And we ask PyTorch to give us one sample.
 
-524
+523
 00:30:53,849 --> 00:30:57,110
 And so idx_next will become a B by 1.
 
-525
+524
 00:30:57,190 --> 00:31:00,092
 Because in each one
 of the batch dimensions,
 
-526
+525
 00:31:00,172 --> 00:31:02,473
 we're going to have a single prediction
 for what comes next.
 
-527
+526
 00:31:02,553 --> 00:31:07,335
 So this num_samples=1
 will make this be a 1.
 
-528
+527
 00:31:07,415 --> 00:31:09,116
 And then we're going to take
 those integers
 
-529
+528
 00:31:09,196 --> 00:31:10,896
 that come from the sampling process,
 
-530
+529
 00:31:10,976 --> 00:31:12,897
 according to the probability distribution
 given here.
 
-531
+530
 00:31:13,497 --> 00:31:15,458
 And those integers got just concatenated
 
-532
+531
 00:31:15,538 --> 00:31:19,061
 on top of the current sort of like
 running stream of integers.
 
-533
+532
 00:31:19,141 --> 00:31:23,202
 And this gives us a B by T plus 1.
 And then we can return that.
 
-534
+533
 00:31:23,282 --> 00:31:28,124
 Now, one thing here is,
 you see how I'm calling self(idx),
 
-535
+534
 00:31:28,204 --> 00:31:30,946
 which will end up going
 to the forward function.
 
-536
+535
 00:31:31,026 --> 00:31:32,706
 I'm not providing any targets.
 
-537
+536
 00:31:32,786 --> 00:31:37,768
 So currently, this would give an error
 because targets is sort of like not given.
 
-538
+537
 00:31:38,349 --> 00:31:39,990
 So targets has to be optional.
 
-539
+538
 00:31:40,070 --> 00:31:42,150
 So targets is None by default.
 
-540
+539
 00:31:42,230 --> 00:31:46,932
 And then if targets is None,
 then there's no loss to create.
 
-541
+540
 00:31:47,012 --> 00:31:48,633
 So it's just loss is None.
 
-542
+541
 00:31:48,713 --> 00:31:52,034
 But else, all of this happens
 and we can create a loss.
 
-543
+542
 00:31:52,995 --> 00:31:56,416
 So this will make it so
 if we have the targets,
 
-544
+543
 00:31:56,496 --> 00:31:57,637
 we provide them and get a loss.
 
-545
+544
 00:31:57,717 --> 00:32:00,498
 If we have no targets,
 it will just get the logits.
 
-546
+545
 00:32:01,459 --> 00:32:03,539
 So this here will generate from the model.
 
-547
+546
 00:32:05,200 --> 00:32:07,441
 And let's take that for a ride now.
 
-548
+547
 00:32:09,441 --> 00:32:10,581
 Oops.
 
-549
+548
 00:32:10,661 --> 00:32:14,722
 So I have another code chunk here,
 which will generate from the model.
 
-550
+549
 00:32:14,802 --> 00:32:18,623
 And okay, this is kind of crazy.
 So maybe let me break this down.
 
-551
+550
 00:32:19,283 --> 00:32:21,264
 So these are the idx, right?
 
-552
+551
 00:32:24,845 --> 00:32:29,706
-I'm creating-- batch will be just 1,
+I'm creating—batch will be just 1,
 time will be just 1.
 
-553
+552
 00:32:29,786 --> 00:32:34,166
 So I'm creating a little 1 by 1 tensor,
 and it's holding a 0.
 
-554
+553
 00:32:34,246 --> 00:32:37,147
 And the dtype, the data type is integer.
 
-555
+554
 00:32:37,227 --> 00:32:40,048
 So 0 is going to be
 how we kick off the generation.
 
-556
+555
 00:32:40,128 --> 00:32:45,629
 And remember that 0 is the element
 standing for a newline character.
 
-557
+556
 00:32:45,709 --> 00:32:48,280
-So it's kind of like a reasonable thing
+So it's kind of a reasonable thing
 to feed in
 
-558
+557
 00:32:48,360 --> 00:32:51,401
 as the very first character
 in a sequence to be the newline.
 
-559
+558
 00:32:53,021 --> 00:32:56,062
 So it's going to be idx,
 which we're going to feed in here.
 
-560
+559
 00:32:56,142 --> 00:32:58,042
 Then we're going to ask for 100 tokens.
 
-561
+560
 00:32:58,702 --> 00:33:01,023
 And then that generate
 will continue that.
 
-562
+561
 00:33:01,703 --> 00:33:06,224
 Now, because generate works
 on the level of batches,
 
-563
+562
 00:33:06,304 --> 00:33:10,565
 we then have to index into the 0th row
 to basically unplug
 
-564
+563
 00:33:11,805 --> 00:33:17,166
 the single batch dimension that exists.
-And then that gives us a--
+And then that gives us a—
 
-565
+564
 00:33:18,827 --> 00:33:22,247
 time steps is just a 1-dimensional array
 of all the indices,
 
-566
+565
 00:33:22,327 --> 00:33:27,128
 which we will convert to simple
 Python list from PyTorch tensor,
 
-567
+566
 00:33:27,208 --> 00:33:29,769
 so that that can feed
 into our decode function
 
-568
+567
 00:33:29,849 --> 00:33:33,931
 and convert those integers into text.
 
-569
+568
 00:33:34,011 --> 00:33:35,412
 So let me bring this back.
 
-570
+569
 00:33:35,492 --> 00:33:37,732
 And we're generating 100 tokens.
 Let's run.
 
-571
+570
 00:33:38,813 --> 00:33:41,774
 And here's the generation
 that we achieved.
 
-572
+571
 00:33:41,854 --> 00:33:43,335
 So obviously, it's garbage.
 
-573
+572
 00:33:43,415 --> 00:33:46,396
 And the reason it's garbage is
 because this is a totally random model.
 
-574
+573
 00:33:46,476 --> 00:33:48,677
 So next up,
 we're going to want to train this model.
 
-575
+574
 00:33:49,237 --> 00:33:51,198
 Now, one more thing
 I wanted to point out here is
 
-576
+575
 00:33:52,179 --> 00:33:54,200
 this function is written to be general.
 
-577
+576
 00:33:54,280 --> 00:33:56,100
 But it's kind of like
 ridiculous right now,
 
-578
+577
 00:33:56,180 --> 00:34:00,842
 because we're feeding in all this,
 we're building out this context,
 
-579
+578
 00:34:00,922 --> 00:34:02,783
 and we're concatenating it all.
 
-580
+579
 00:34:02,863 --> 00:34:05,864
 And we're always feeding it all
 into the model.
 
-581
+580
 00:34:06,765 --> 00:34:07,985
 But that's kind of ridiculous,
 
-582
+581
 00:34:08,065 --> 00:34:09,886
 because this is just
 a simple bigram model.
 
-583
+582
 00:34:09,966 --> 00:34:12,027
 So to make, for example,
 this prediction about k,
 
-584
+583
 00:34:12,647 --> 00:34:14,308
 we only needed this w.
 
-585
+584
 00:34:14,388 --> 00:34:17,530
 But actually, what we fed into the model
 is we fed the entire sequence.
 
-586
+585
 00:34:17,610 --> 00:34:21,451
 And then we only looked
 at the very last piece and predicted k.
 
-587
+586
 00:34:22,191 --> 00:34:24,542
 So the only reason I'm writing it
 in this way is
 
-588
+587
 00:34:24,622 --> 00:34:26,952
 because right now,
 this is a bigram model.
 
-589
+588
 00:34:27,032 --> 00:34:28,953
 But I'd like to keep this function fixed.
 
-590
+589
 00:34:29,033 --> 00:34:33,554
 And I'd like it to work later,
 when our characters actually
 
-591
+590
 00:34:34,394 --> 00:34:37,015
 basically look further in the history.
 
-592
+591
 00:34:37,095 --> 00:34:38,815
 And so right now,
 the history is not used.
 
-593
+592
 00:34:38,895 --> 00:34:40,315
 So this looks silly.
 
-594
+593
 00:34:40,395 --> 00:34:43,056
 But eventually, the history will be used.
 
-595
+594
 00:34:43,136 --> 00:34:45,556
 And so that's why
 we want to do it this way.
 
-596
+595
 00:34:45,636 --> 00:34:47,017
 So just a quick comment on that.
 
-597
+596
 00:34:47,557 --> 00:34:50,157
 So now we see that this is random.
 
-598
+597
 00:34:50,237 --> 00:34:53,358
 So let's train the model,
 so it becomes a bit less random.
 
-599
+598
 00:34:53,438 --> 00:34:55,038
 Okay, let's now train the model.
 
-600
+599
 00:34:55,118 --> 00:34:56,739
 So first, what I'm going to do is
 
-601
+600
 00:34:56,819 --> 00:34:59,079
 create a PyTorch optimization object.
 
-602
+601
 00:34:59,719 --> 00:35:03,120
 So here, we are using the optimizer AdamW.
 
-603
+602
 00:35:04,250 --> 00:35:06,271
 Now, in the makemore series,
 we've only ever used
 
-604
+603
 00:35:06,351 --> 00:35:07,431
 stochastic gradient descent,
 
-605
+604
 00:35:07,511 --> 00:35:08,951
 the simplest possible optimizer,
 
-606
+605
 00:35:09,031 --> 00:35:11,452
 which you can get using the SGD instead.
 
-607
+606
 00:35:11,532 --> 00:35:12,392
 But I want to use Adam,
 
-608
+607
 00:35:12,472 --> 00:35:14,933
 which is a much more advanced
 and popular optimizer.
 
-609
+608
 00:35:15,013 --> 00:35:16,453
 And it works extremely well.
 
-610
+609
 00:35:16,533 --> 00:35:21,134
 For a typical good setting
 for the learning rate is roughly 3e-4.
 
-611
+610
 00:35:21,894 --> 00:35:24,575
 But for very, very small networks,
 like is the case here,
 
-612
+611
 00:35:24,655 --> 00:35:26,955
 you can get away
 with much, much higher learning rates:
 
-613
+612
 00:35:27,035 --> 00:35:29,136
 1e-3 or even higher probably.
 
-614
+613
 00:35:29,716 --> 00:35:31,576
 But let me create the optimizer object,
 
-615
+614
 00:35:32,316 --> 00:35:34,197
 which will basically take the gradients
 
-616
+615
 00:35:34,277 --> 00:35:36,657
 and update the parameters
 using the gradients.
 
-617
+616
 00:35:37,718 --> 00:35:41,378
 And then here, our batch_size up above
 was only 4.
 
-618
+617
 00:35:41,458 --> 00:35:44,199
 So let me actually use something bigger,
 let's say 32.
 
-619
+618
 00:35:44,279 --> 00:35:45,950
 And then for some number of steps,
 
-620
+619
 00:35:46,548 --> 00:35:48,316
 we are sampling a new batch of data,
 
-621
+620
 00:35:48,622 --> 00:35:50,552
 we're evaluating the loss,
 
-622
+621
 00:35:50,739 --> 00:35:53,516
-we're zeroing out all the gradients 
+we're zeroing out all the gradients
 from the previous step,
 
-623
+622
 00:35:53,912 --> 00:35:55,912
 getting the gradients
 for all the parameters,
 
-624
+623
 00:35:55,992 --> 00:35:58,693
 and then using those gradients
 to update our parameters.
 
-625
+624
 00:35:58,773 --> 00:36:01,893
 So typical training loop,
 as we saw in the makemore series.
 
-626
+625
 00:36:02,573 --> 00:36:06,994
 So let me now run this
 for, say, 100 iterations.
 
-627
+626
 00:36:07,074 --> 00:36:08,655
 And let's see what kind of losses
 we're going to get.
 
-628
+627
 00:36:10,795 --> 00:36:13,656
 So we started around 4.7.
 
-629
+628
 00:36:13,736 --> 00:36:16,976
 And now we're going down to like
 4.6, 4.5, etc.
 
-630
+629
 00:36:17,056 --> 00:36:19,537
 So the optimization
 is definitely happening.
 
-631
+630
 00:36:19,617 --> 00:36:24,418
 But let's try to increase
 the number of iterations
 
-632
+631
 00:36:24,498 --> 00:36:25,718
 and only print at the end,
 
-633
+632
 00:36:26,819 --> 00:36:28,519
 because we probably will not
 train for longer.
 
-634
+633
 00:36:30,399 --> 00:36:32,480
 Okay, so we're down to 3.6, roughly.
 
-635
+634
 00:36:35,621 --> 00:36:41,563
 Roughly down to 3.
 
-636
+635
 00:36:41,643 --> 00:36:43,304
 This is the most janky optimization.
 
-637
+636
 00:36:47,286 --> 00:36:51,468
 Okay, it's working. Let's just do 10,000.
 
-638
+637
 00:36:51,548 --> 00:36:54,349
 And then from here, we want to copy this.
 
-639
+638
 00:36:55,289 --> 00:36:57,830
 And hopefully, we're going to get
 something reasonable.
 
-640
+639
 00:36:57,910 --> 00:37:00,852
 And of course, it's not going to be
 Shakespeare from a bigram model.
 
-641
+640
 00:37:00,932 --> 00:37:03,313
 But at least we see
 that the loss is improving.
 
-642
+641
 00:37:03,393 --> 00:37:06,694
 And hopefully, we're expecting
 something a bit more reasonable.
 
-643
+642
 00:37:07,815 --> 00:37:09,996
 Okay, so we're down at about 2.5-ish.
 
-644
+643
 00:37:10,076 --> 00:37:10,996
 Let's see what we get.
 
-645
+644
 00:37:11,576 --> 00:37:15,098
 Okay, dramatic improvement certainly
 on what we had here.
 
-646
+645
 00:37:15,698 --> 00:37:18,519
 So let me just increase
 the number of tokens.
 
-647
+646
 00:37:19,081 --> 00:37:23,902
 Okay, so we see that we're starting to get
 something at least like reasonable-ish.
 
-648
+647
 00:37:26,702 --> 00:37:30,623
 Certainly not Shakespeare.
 But the model is making progress.
 
-649
+648
 00:37:30,703 --> 00:37:32,864
 So that is the simplest possible model.
 
-650
+649
 00:37:34,144 --> 00:37:36,291
-So now what I'd like to do is--
+So now what I'd like to do is—
 
-651
+650
 00:37:37,646 --> 00:37:39,625
 Obviously this is a very simple model
 
-652
+651
 00:37:39,705 --> 00:37:41,586
 because the tokens
 are not talking to each other.
 
-653
+652
 00:37:41,666 --> 00:37:45,066
 So given the previous context
 of whatever was generated,
 
-654
+653
 00:37:45,146 --> 00:37:46,747
 we're only looking
 at the very last character
 
-655
+654
 00:37:46,827 --> 00:37:48,707
 to make the predictions
 about what comes next.
 
-656
+655
 00:37:48,787 --> 00:37:52,808
 So now these tokens have to start
 talking to each other
 
-657
+656
 00:37:52,888 --> 00:37:55,149
 and figuring out what is in the context,
 
-658
+657
 00:37:55,229 --> 00:37:57,369
 so that they can make better predictions
 for what comes next.
 
-659
+658
 00:37:57,449 --> 00:38:00,421
 And this is how we're going to kick off
 the Transformer.
 
-660
+659
 00:38:00,501 --> 00:38:03,422
 Okay, so next, I took the code
 that we developed in this Jupyter notebook
 
-661
+660
 00:38:03,502 --> 00:38:05,123
 and I converted it to be a script.
 
-662
+661
 00:38:05,623 --> 00:38:09,565
 And I'm doing this because I just want
 to simplify our intermediate work,
 
-663
+662
 00:38:09,645 --> 00:38:12,006
 which is just the final product
 that we have at this point.
 
-664
+663
 00:38:13,066 --> 00:38:16,728
 So in the top here, I put all the
 hyperparameters that we've defined.
 
-665
+664
 00:38:16,808 --> 00:38:19,629
 I introduced a few, and I'm going
 to speak to that in a little bit.
 
-666
+665
 00:38:20,129 --> 00:38:21,970
 Otherwise, a lot of this
 should be recognizable.
 
-667
+666
 00:38:22,510 --> 00:38:26,852
 Reproducibility, read data,
 get the encoder and the decoder,
 
-668
+667
 00:38:26,932 --> 00:38:28,453
 create the train and test splits,
 
-669
+668
 00:38:29,393 --> 00:38:35,015
 use the data loader that gets a batch
 of the inputs and targets.
 
-670
+669
 00:38:35,816 --> 00:38:38,117
 This is new, and I'll talk about it
 in a second.
 
-671
+670
 00:38:39,017 --> 00:38:41,158
 Now, this is the bigram language model
 that we developed,
 
-672
+671
 00:38:41,678 --> 00:38:43,120
 and it can forward
 
-673
+672
 00:38:43,200 --> 00:38:45,061
 and give us logits and loss,
 and it can generate.
 
-674
+673
 00:38:46,742 --> 00:38:48,823
 And then here we are creating
 the optimizer,
 
-675
+674
 00:38:48,903 --> 00:38:50,083
 and this is the training loop.
 
-676
+675
 00:38:51,944 --> 00:38:54,145
 So everything here
 should look pretty familiar.
 
-677
+676
 00:38:54,225 --> 00:38:56,166
 Now, some of the small things
 that I added:
 
-678
+677
 00:38:56,246 --> 00:39:00,668
 number one, I added the ability
 to run on a GPU if you have it.
 
-679
+678
 00:39:00,748 --> 00:39:04,890
-So if you have a GPU, then you can--
+So if you have a GPU, then you can—
 this will use CUDA instead of just CPU,
 
-680
+679
 00:39:04,970 --> 00:39:07,091
 and everything will be a lot more faster.
 
-681
+680
 00:39:07,171 --> 00:39:10,272
 Now, when device becomes CUDA,
 then we need to make sure
 
-682
+681
 00:39:10,352 --> 00:39:13,033
 that when we load the data,
 we move it to device.
 
-683
+682
 00:39:14,054 --> 00:39:18,936
 When we create the model, we want
 to move the model parameters to device.
 
-684
+683
 00:39:19,016 --> 00:39:22,377
 So as an example, here we have
 the nn.Embedding table,
 
-685
+684
 00:39:22,457 --> 00:39:24,558
 and it's got a .weight inside it,
 
-686
+685
 00:39:24,638 --> 00:39:27,260
 which stores the sort of lookup table.
 
-687
+686
 00:39:27,340 --> 00:39:30,741
 So that would be moved to the GPU
 so that all the calculations here
 
-688
+687
 00:39:30,821 --> 00:39:33,262
 happen on the GPU
 and they can be a lot faster.
 
-689
+688
 00:39:34,002 --> 00:39:36,407
 And then finally here,
 when I'm creating the context
 
-690
+689
 00:39:36,481 --> 00:39:37,862
 that feeds into generate,
 
-691
+690
 00:39:37,922 --> 00:39:40,379
 I have to make sure
 that I create on the device.
 
-692
+691
 00:39:40,403 --> 00:39:45,924
 Number two, what I introduced is the
 fact that here in the training loop,
 
-693
+692
 00:39:47,605 --> 00:39:52,966
 here, I was just printing the loss.item()
 inside the training loop.
 
-694
+693
 00:39:53,046 --> 00:39:55,126
 But this is a very noisy measurement
 of the current loss,
 
-695
+694
 00:39:55,206 --> 00:39:57,887
 because every batch will be
 more or less lucky.
 
-696
+695
 00:39:58,547 --> 00:40:04,188
 And so what I want to do usually is
 I have an estimate_loss function,
 
-697
+696
 00:40:04,268 --> 00:40:08,846
 and the estimate_loss then goes up here
 
-698
+697
 00:40:09,076 --> 00:40:13,011
 and it averages up the loss
 over multiple batches.
 
-699
+698
 00:40:13,551 --> 00:40:17,372
 So in particular,
 we're going to iterate eval_iters times
 
-700
+699
 00:40:17,452 --> 00:40:19,232
 and we're going to basically get our loss,
 
-701
+700
 00:40:19,312 --> 00:40:22,453
 and then we're going to get
 the average loss for both splits.
 
-702
+701
 00:40:22,533 --> 00:40:24,153
 And so this will be a lot less noisy.
 
-703
+702
 00:40:25,034 --> 00:40:27,854
 So here when we call the estimate_loss,
 we're going to report
 
-704
+703
 00:40:27,934 --> 00:40:30,775
 the pretty accurate
 train and validation loss.
 
-705
+704
 00:40:31,935 --> 00:40:34,616
 Now, when we come back up,
 you'll notice a few things here.
 
-706
+705
 00:40:34,696 --> 00:40:37,036
 I'm setting the model to evaluation phase.
 
-707
+706
 00:40:37,656 --> 00:40:40,677
 And down here,
 I'm resetting it back to training phase.
 
-708
+707
 00:40:40,757 --> 00:40:44,298
 Now, right now for our model as is,
 this doesn't actually do anything,
 
-709
+708
 00:40:44,378 --> 00:40:47,978
 because the only thing inside this model
 is this nn.Embedding.
 
-710
+709
 00:40:48,499 --> 00:40:54,040
-And this network would behave--
+And this network would behave—
 both would behave the same
 
-711
+710
 00:40:54,120 --> 00:40:56,321
 in both evaluation mode and training mode.
 
-712
+711
 00:40:56,401 --> 00:40:59,021
 We have no dropout layers,
 we have no BatchNorm layers, etc.
 
-713
+712
 00:40:59,562 --> 00:41:04,023
 But it is a good practice to think through
 what mode your neural network is in,
 
-714
+713
 00:41:04,103 --> 00:41:06,943
 because some layers will have
 different behavior
 
-715
+714
 00:41:07,023 --> 00:41:08,624
 at inference time or training time.
 
-716
+715
 00:41:09,584 --> 00:41:13,705
 And there's also this context manager
 torch.no_grad.
 
-717
+716
 00:41:13,785 --> 00:41:16,065
 And this is just telling PyTorch
 that everything that happens
 
-718
+717
 00:41:16,145 --> 00:41:19,886
 inside this function,
 we will not call .backward() on.
 
-719
+718
 00:41:19,966 --> 00:41:23,247
 And so PyTorch can be a lot more efficient
 with its memory use,
 
-720
+719
 00:41:23,327 --> 00:41:26,648
 because it doesn't have to store
 all the intermediate variables,
 
-721
+720
 00:41:26,728 --> 00:41:28,528
 because we're never
 going to call backward.
 
-722
+721
 00:41:28,608 --> 00:41:31,709
 And so it can be a lot more
 memory efficient in that way.
 
-723
+722
 00:41:31,789 --> 00:41:36,630
 So also a good practice to tell PyTorch
 when we don't intend to do backpropagation.
 
-724
+723
 00:41:37,621 --> 00:41:42,201
 So right now, this script is about
 120 lines of code,
 
-725
+724
 00:41:42,782 --> 00:41:44,582
 and that's kind of our starter code.
 
-726
+725
 00:41:45,262 --> 00:41:48,323
 I'm calling it bigram.py.
 And I'm going to release it later.
 
-727
+726
 00:41:48,823 --> 00:41:52,524
 Now running this script gives us
 output in the terminal.
 
-728
+727
 00:41:52,604 --> 00:41:53,844
 And it looks something like this.
 
-729
+728
 00:41:54,744 --> 00:41:57,125
 It basically, as I ran this code,
 
-730
+729
 00:41:57,205 --> 00:41:59,605
 it was giving me the train loss
 and val loss.
 
-731
+730
 00:41:59,685 --> 00:42:02,886
 And we see that we converge
 to somewhere around 2.5
 
-732
+731
 00:42:02,966 --> 00:42:04,326
 with the bigram model.
 
-733
+732
 00:42:04,406 --> 00:42:07,027
 And then here's the sample
 that we produced at the end.
 
-734
+733
 00:42:08,367 --> 00:42:10,688
 And so we have everything packaged up
 in the script.
 
-735
+734
 00:42:10,768 --> 00:42:13,348
 And we're in a good position now
 to iterate on this.
 
-736
+735
 00:42:13,428 --> 00:42:16,809
 Okay, so we are almost ready
 to start writing our very first
 
-737
+736
 00:42:16,889 --> 00:42:20,450
 self-attention block
 for processing these tokens.
 
-738
+737
 00:42:21,121 --> 00:42:24,222
 Now, before we actually get there,
 I want to get you
 
-739
+738
 00:42:24,302 --> 00:42:27,743
 used to a mathematical trick
 that is used in the self-attention
 
-740
+739
 00:42:27,823 --> 00:42:30,565
 inside a Transformer.
 And it's really just like at the heart
 
-741
+740
 00:42:30,645 --> 00:42:34,066
 of an efficient implementation
 of self-attention.
 
-742
+741
 00:42:34,586 --> 00:42:36,287
 And so I want to work
 with this toy example
 
-743
+742
 00:42:36,367 --> 00:42:38,248
 to just get you used to this operation.
 
-744
+743
 00:42:38,328 --> 00:42:40,029
 And then it's going to make it
 much more clear
 
-745
+744
 00:42:40,109 --> 00:42:44,150
 once we actually get to it
 in the script again.
 
-746
+745
 00:42:45,371 --> 00:42:47,332
 So let's create a B by T by C,
 
-747
+746
 00:42:47,412 --> 00:42:50,513
 where B, T and C are just 4, 8 and 2
 in this toy example.
 
-748
+747
 00:42:51,153 --> 00:42:54,855
 And these are basically channels.
 And we have batches.
 
-749
+748
 00:42:54,935 --> 00:42:56,656
 And we have the time component.
 
-750
+749
 00:42:56,736 --> 00:43:00,477
 And we have some information
 at each point in the sequence. So C.
 
-751
+750
 00:43:01,978 --> 00:43:04,010
 Now, what we would like to do is
 we would like these tokens.
 
-752
+751
 00:43:04,090 --> 00:43:08,491
 So we have up to 8 tokens
 here in a batch.
 
-753
+752
 00:43:08,571 --> 00:43:11,132
 And these 8 tokens
 are currently not talking to each other.
 
-754
+753
 00:43:11,212 --> 00:43:12,612
 And we would like them
 to talk to each other.
 
-755
+754
 00:43:12,692 --> 00:43:13,732
 We'd like to couple them.
 
-756
+755
 00:43:14,772 --> 00:43:19,793
 And in particular, we want to couple them
 in a very specific way.
 
-757
+756
 00:43:19,873 --> 00:43:22,874
 So the token, for example,
 at the fifth location,
 
-758
+757
 00:43:22,954 --> 00:43:26,075
 it should not communicate
 with tokens in the sixth, seventh,
 
-759
+758
 00:43:26,155 --> 00:43:29,595
 and eighth location,
 because those are future tokens
 
-760
+759
 00:43:29,675 --> 00:43:32,216
 in the sequence.
 The token on the fifth location
 
-761
+760
 00:43:32,296 --> 00:43:36,877
 should only talk to the one
 in the fourth, third, second, and first.
 
-762
+761
 00:43:36,957 --> 00:43:39,697
 So information only flows
 from previous context
 
-763
+762
 00:43:39,777 --> 00:43:41,198
 to the current time step.
 
-764
+763
 00:43:41,278 --> 00:43:43,298
 And we cannot get any information
 from the future,
 
-765
+764
 00:43:43,378 --> 00:43:45,339
 because we are about to try
 to predict the future.
 
-766
+765
 00:43:46,439 --> 00:43:50,780
 So what is the easiest way
 for tokens to communicate?
 
-767
+766
 00:43:50,860 --> 00:43:53,601
 Okay. The easiest way I would say is,
 
-768
+767
 00:43:53,681 --> 00:43:57,742
 okay, if we're a fifth token,
 and I'd like to communicate with my past,
 
-769
+768
 00:43:57,822 --> 00:44:02,743
 the simplest way we can do that
 is to just do an average
 
-770
+769
 00:44:04,383 --> 00:44:06,024
 of all the preceding elements.
 
-771
+770
 00:44:06,104 --> 00:44:09,704
 So for example, if I'm the fifth token,
 I would like to take the channels
 
-772
+771
 00:44:11,525 --> 00:44:13,665
 that are information at my step,
 
-773
+772
 00:44:13,745 --> 00:44:16,406
 but then also the channels
 from the fourth step, third step,
 
-774
+773
 00:44:16,486 --> 00:44:19,586
 second step, and the first step,
 I'd like to average those up.
 
-775
+774
 00:44:19,666 --> 00:44:21,907
 And then that would become sort of like
 a feature vector
 
-776
+775
 00:44:21,987 --> 00:44:25,208
 that summarizes me
 in the context of my history.
 
-777
+776
 00:44:25,788 --> 00:44:28,488
 Now, of course, just doing a sum
 or like an average
 
-778
+777
 00:44:28,568 --> 00:44:30,389
 is an extremely weak form of interaction.
 
-779
+778
 00:44:30,469 --> 00:44:32,749
 Like this communication
 is extremely lossy.
 
-780
-00:44:32,829 --> 00:44:33,720
+779
+00:44:32,829 --> 00:44:34,339
 We've lost a ton of information
-about spatial arrangements
+about
+
+780
+00:44:34,374 --> 00:44:36,381
+spatial arrangements of all those tokens.
 
 781
-00:44:33,800 --> 00:44:36,381
-of all those tokens.
-
-782
-00:44:37,061 --> 00:44:38,102
+00:44:36,988 --> 00:44:38,102
 But that's okay for now.
 
-783
+782
 00:44:38,182 --> 00:44:40,303
 We'll see how we can bring
 that information back later.
 
-784
+783
 00:44:40,963 --> 00:44:42,504
 For now, what we would like to do is,
 
-785
+784
 00:44:43,184 --> 00:44:45,225
 for every single batch element
 independently,
 
-786
+785
 00:44:45,985 --> 00:44:49,047
 for every t-th token in that sequence,
 
-787
+786
 00:44:49,127 --> 00:44:53,829
 we'd like to now calculate the average
 of all the vectors
 
-788
+787
 00:44:53,909 --> 00:44:56,650
 in all the previous tokens
 and also at this token.
 
-789
+788
 00:44:57,390 --> 00:45:01,292
 So let's write that out.
 I have a small snippet here.
 
-790
+789
 00:45:01,372 --> 00:45:05,213
 And instead of just fumbling around,
 let me just copy-paste it and talk to it.
 
-791
+790
 00:45:06,534 --> 00:45:09,055
 So in other words,
 we're going to create xbow.
 
-792
+791
 00:45:09,855 --> 00:45:12,277
 And bow is short for bag of words,
 
-793
+792
 00:45:12,391 --> 00:45:15,598
 because bag of words
-is kind of like a
+is a
 
-794
+793
 00:45:16,022 --> 00:45:19,440
-term that people use 
+term that people use
 when you are just averaging up things.
 
-795
+794
 00:45:19,563 --> 00:45:20,481
 So this is just a bag of words.
 
-796
+795
 00:45:20,561 --> 00:45:24,243
 Basically, there's a word stored
 on every one of these 8 locations.
 
-797
+796
 00:45:24,323 --> 00:45:26,324
 And we're doing a bag of words,
 just averaging.
 
-798
+797
 00:45:27,404 --> 00:45:30,485
 So in the beginning, we're going to say
 that it's just initialized at zero.
 
-799
+798
 00:45:30,565 --> 00:45:31,926
 And then I'm doing a for loop here.
 
-800
+799
 00:45:32,006 --> 00:45:34,387
 So we're not being efficient yet.
 That's coming.
 
-801
+800
 00:45:34,467 --> 00:45:37,929
 But for now, we're just iterating over
 all the batch dimensions independently,
 
-802
+801
 00:45:38,009 --> 00:45:39,469
 iterating over time.
 
-803
+802
 00:45:40,109 --> 00:45:46,192
 And then the previous tokens
 are at this batch dimension,
 
-804
+803
 00:45:46,272 --> 00:45:49,693
 and then everything up to
 and including the t-th token.
 
-805
+804
 00:45:49,773 --> 00:45:53,035
 Okay, so when we slice out x
 in this way,
 
-806
+805
 00:45:53,575 --> 00:45:59,578
 xprev becomes of shape, how many
 T elements there were in the past.
 
-807
+806
 00:45:59,658 --> 00:46:00,838
 And then of course, C.
 
-808
+807
 00:46:00,918 --> 00:46:04,319
 So all the two-dimensional information
 from these little tokens.
 
-809
+808
 00:46:05,201 --> 00:46:11,343
 So that's the previous sort of chunk
 of tokens from my current sequence.
 
-810
+809
 00:46:11,864 --> 00:46:15,485
 And then I'm just doing the average
 or the mean over the zeroth dimension.
 
-811
+810
 00:46:15,565 --> 00:46:17,806
 So I'm averaging out the time here.
 
-812
+811
 00:46:18,547 --> 00:46:21,608
 And I'm just going to get
 a little C one-dimensional vector,
 
-813
+812
 00:46:21,688 --> 00:46:24,149
 which I'm going to store in xbow.
 
-814
+813
 00:46:24,229 --> 00:46:26,230
 So I can run this.
 
-815
+814
 00:46:26,770 --> 00:46:31,513
 And this is not going to be
 very informative because, let's see.
 
-816
+815
 00:46:31,593 --> 00:46:32,133
 So this is x[0].
 
-817
+816
 00:46:32,213 --> 00:46:35,154
 So this is the zeroth batch element.
 
-818
+817
 00:46:35,234 --> 00:46:36,615
 And then xbow[0].
 
-819
+818
 00:46:37,155 --> 00:46:41,497
 Now, you see how
 at the first location here,
 
-820
+819
 00:46:41,577 --> 00:46:43,678
 you see that the two are equal.
 
-821
+820
 00:46:43,758 --> 00:46:46,919
 And that's because we're just doing
 an average of this one token.
 
-822
+821
 00:46:47,621 --> 00:46:50,762
 But here, this one is now
 an average of these two.
 
-823
+822
 00:46:51,743 --> 00:46:56,645
 And now this one is an average
 of these three. And so on.
 
-824
+823
 00:46:58,666 --> 00:47:02,388
 And this last one is the average
 of all of these elements.
 
-825
+824
 00:47:02,468 --> 00:47:07,110
 So vertical average, just averaging up all
 the tokens now gives this outcome here.
 
-826
+825
 00:47:08,370 --> 00:47:11,832
 So this is all well and good,
 but this is very inefficient.
 
-827
+826
 00:47:11,912 --> 00:47:15,233
 Now, the trick is that we can be
 very, very efficient about doing this
 
-828
+827
 00:47:15,313 --> 00:47:16,714
 using matrix multiplication.
 
-829
+828
 00:47:17,374 --> 00:47:20,456
 So that's the mathematical trick.
 And let me show you what I mean.
 
-830
+829
 00:47:20,536 --> 00:47:22,256
 Let's work with the toy example here.
 
-831
+830
 00:47:22,977 --> 00:47:24,317
 Let me run it and I'll explain.
 
-832
+831
 00:47:25,438 --> 00:47:29,993
 I have a simple matrix here
 that is a 3 by 3 of all ones,
 
-833
+832
 00:47:30,073 --> 00:47:33,411
 a matrix B of just random numbers,
 and it's a 3 by 2,
 
-834
+833
 00:47:33,491 --> 00:47:36,752
 and a matrix C, which will be 3 by 3
 multiply 3 by 2,
 
-835
+834
 00:47:36,832 --> 00:47:39,353
 which will give out a 3 by 2.
 
-836
+835
 00:47:39,433 --> 00:47:43,273
 So here we're just using
 matrix multiplication.
 
-837
+836
 00:47:43,353 --> 00:47:47,654
 So A multiply B gives us C. Okay.
 
-838
+837
 00:47:47,734 --> 00:47:52,075
 So how are these numbers
 in C achieved, right?
 
-839
+838
 00:47:52,155 --> 00:47:56,656
 So this number in the top left
 is the first row of A
 
-840
+839
 00:47:56,736 --> 00:47:59,317
 dot product with the first column of B.
 
-841
+840
 00:48:00,097 --> 00:48:03,178
 And since all the row of A right now
 is all just ones,
 
-842
+841
 00:48:03,818 --> 00:48:06,899
 then the dot product here
 with this column of B
 
-843
+842
 00:48:06,979 --> 00:48:10,119
 is just going to do a sum of this column.
 
-844
+843
 00:48:10,199 --> 00:48:13,561
 So 2 plus 6 plus 6 is 14.
 
-845
+844
 00:48:13,641 --> 00:48:17,102
 The element here in the output of C
 is also the first column here,
 
-846
+845
 00:48:17,182 --> 00:48:21,024
 the first row of A multiplied now
 with the second column of B.
 
-847
+846
 00:48:21,544 --> 00:48:24,906
 So 7 plus 4 plus 5 is 16.
 
-848
+847
 00:48:24,986 --> 00:48:26,326
 Now you see that there's
 repeating elements here.
 
-849
+848
 00:48:26,406 --> 00:48:29,628
 So this 14 again is because
 this row is again all ones
 
-850
+849
 00:48:29,708 --> 00:48:31,489
 and it's multiplying
 the first column of B.
 
-851
+850
 00:48:31,569 --> 00:48:34,830
 So we get 14, and this one is, and so on.
 
-852
+851
 00:48:34,910 --> 00:48:39,412
 So this last number here
 is the last row dot product last column.
 
-853
+852
 00:48:40,332 --> 00:48:42,673
 Now the trick here is the following.
 
-854
+853
 00:48:43,334 --> 00:48:48,996
 It's just a boring array of all ones,
 
-855
+854
 00:48:49,076 --> 00:48:53,818
 but torch has this function called tril,
 which is short for triangular,
 
-856
+855
 00:48:55,319 --> 00:48:56,600
 something like that.
 
-857
+856
 00:48:56,680 --> 00:48:59,021
 And you can wrap it in torch.ones
 and it will just return
 
-858
+857
 00:48:59,101 --> 00:49:03,002
 the lower triangular portion of this.
 Okay.
 
-859
+858
 00:49:04,682 --> 00:49:07,443
 So now it will basically zero out
 these guys here.
 
-860
+859
 00:49:07,523 --> 00:49:09,583
 So we just get the lower triangular part.
 
-861
+860
 00:49:09,663 --> 00:49:11,964
 Well, what happens if we do that?
 
-862
+861
 00:49:15,064 --> 00:49:18,125
 So now we'll have A like this
 and B like this.
 
-863
+862
 00:49:18,205 --> 00:49:19,525
 And now what are we getting here in C?
 
-864
+863
 00:49:20,286 --> 00:49:21,726
 Well, what is this number?
 
-865
+864
 00:49:21,806 --> 00:49:25,287
 Well, this is the first row
 times the first column.
 
-866
+865
 00:49:25,367 --> 00:49:30,668
 And because this is zeros,
 these elements here are now ignored.
 
-867
+866
 00:49:30,748 --> 00:49:32,368
 So we just get a 2.
 
-868
+867
 00:49:32,448 --> 00:49:36,529
 And then this number here
 is the first row times the second column.
 
-869
+868
 00:49:36,609 --> 00:49:39,673
 And because these are zeros,
 they get ignored and it's just 7.
 
-870
+869
 00:49:40,154 --> 00:49:41,397
 The 7 multiplies this 1.
 
-871
+870
 00:49:42,486 --> 00:49:43,461
 But look what happened here.
 
-872
+871
 00:49:43,485 --> 00:49:45,188
 Because this is 1 and then zeros,
 
-873
+872
 00:49:46,286 --> 00:49:49,913
 what ended up happening is
 we're just plucking out this row of B.
 
-874
+873
 00:49:49,993 --> 00:49:50,933
 And that's what we got.
 
-875
+874
 00:49:52,153 --> 00:49:55,314
 Now here we have 1, 1, 0.
 
-876
+875
 00:49:55,394 --> 00:49:58,794
 So here 1, 1, 0 dot product
 with these two columns
 
-877
+876
 00:49:58,874 --> 00:50:03,355
 will now give us 2 plus 6, which is 8,
 and 7 plus 4, which is 11.
 
-878
+877
 00:50:03,435 --> 00:50:05,276
 And because this is 1, 1, 1,
 
-879
+878
 00:50:05,356 --> 00:50:07,896
 we ended up with the addition
 of all of them.
 
-880
+879
 00:50:08,756 --> 00:50:09,587
 And so basically,
 
-881
+880
 00:50:09,759 --> 00:50:12,192
-depending on how many ones and zeros 
+depending on how many ones and zeros
 we have here,
 
-882
+881
 00:50:12,216 --> 00:50:18,574
-we are doing a sum 
+we are doing a sum
 of the variable number of these rows.
 
-883
+882
 00:50:18,627 --> 00:50:20,537
 And that gets deposited into C.
 
-884
+883
 00:50:21,719 --> 00:50:24,281
 So currently, we're doing sums
 because these are ones,
 
-885
+884
 00:50:24,361 --> 00:50:26,402
 but we can also do average, right?
 
-886
+885
 00:50:26,482 --> 00:50:30,383
 And you can start to see
 how we could do average of the rows of B
 
-887
+886
 00:50:31,066 --> 00:50:32,824
 sort of in an incremental fashion.
 
-888
+887
 00:50:33,445 --> 00:50:37,206
 Because we can basically
 normalize these rows
 
-889
+888
 00:50:37,286 --> 00:50:40,207
 so that they sum to 1,
 and then we're going to get an average.
 
-890
+889
 00:50:40,287 --> 00:50:43,779
 So if we took A,
 and then we did A equals A divide
 
-891
+890
 00:50:43,953 --> 00:50:53,824
 torch.sum of A in the 1st dimension.
 
-892
+891
 00:50:54,013 --> 00:50:55,954
 And then let's keepdim as True,
 
-893
+892
 00:50:56,474 --> 00:50:58,315
 so therefore
 the broadcasting will work out.
 
-894
+893
 00:50:58,815 --> 00:51:03,737
 So if I rerun this,
 you see now that these rows now sum to 1.
 
-895
+894
 00:51:03,817 --> 00:51:06,839
 So this row is 1,
 this row is 0.5, 0.5, 0,
 
-896
+895
 00:51:06,919 --> 00:51:08,901
 and here we get 1/3.
 
-897
+896
 00:51:08,981 --> 00:51:11,802
 And now when we do A multiply B,
 what are we getting?
 
-898
+897
 00:51:12,463 --> 00:51:14,843
 Here we are just getting the first row.
 
-899
+898
 00:51:15,724 --> 00:51:19,105
 Here now we are getting the average
 of the first two rows.
 
-900
+899
 00:51:20,967 --> 00:51:26,009
 Okay, so 2 and 6 average is 4,
 and 4 and 7 average is 5.5.
 
-901
+900
 00:51:26,089 --> 00:51:30,751
 And on the bottom here, we are now getting
 the average of these three rows.
 
-902
+901
 00:51:31,491 --> 00:51:35,633
 So the average of all of elements of B
 are now deposited here.
 
-903
+902
 00:51:36,434 --> 00:51:40,536
 And so you can see that
 by manipulating these elements
 
-904
+903
 00:51:40,616 --> 00:51:42,217
 of this multiplying matrix,
 
-905
+904
 00:51:42,297 --> 00:51:45,278
 and then multiplying it
 with any given matrix,
 
-906
+905
 00:51:45,358 --> 00:51:48,559
 we can do these averages
 in this incremental fashion.
 
-907
+906
 00:51:51,402 --> 00:51:54,484
 And we can manipulate that
 based on the elements of A.
 
-908
+907
 00:51:54,564 --> 00:51:55,944
 Okay, so that's very convenient.
 
-909
+908
 00:51:56,024 --> 00:51:58,245
 So let's swing back up here and see
 
-910
+909
 00:51:58,325 --> 00:52:00,426
 how we can vectorize this
 and make it much more efficient
 
-911
+910
 00:52:00,506 --> 00:52:01,627
 using what we've learned.
 
-912
+911
 00:52:02,267 --> 00:52:06,829
 So in particular,
 we are going to produce an array A.
 
-913
+912
 00:52:06,909 --> 00:52:11,071
 But here I'm going to call it wei,
 short for weights. But this is our A.
 
-914
+913
 00:52:12,672 --> 00:52:16,573
 And this is how much of every row
 we want to average up.
 
-915
+914
 00:52:16,653 --> 00:52:17,574
 And it's going to be an average
 
-916
+915
 00:52:17,654 --> 00:52:21,075
 because you can see
 that these rows sum to 1.
 
-917
+916
 00:52:21,155 --> 00:52:24,037
 So this is our A.
 And then our B in this example,
 
-918
+917
 00:52:24,117 --> 00:52:26,578
 of course, is x.
 
-919
+918
 00:52:27,858 --> 00:52:30,960
 So what's going to happen here now is
 that we are going to have an xbow2.
 
-920
+919
 00:52:32,811 --> 00:52:38,193
 And this xbow2 is going to be
 wei multiplying our x.
 
-921
+920
 00:52:39,434 --> 00:52:40,575
 So let's think this through.
 
-922
+921
 00:52:40,655 --> 00:52:45,217
 wei is T by T.
 And this is matrix multiplying in PyTorch
 
-923
+922
 00:52:45,297 --> 00:52:51,700
 a B by T by C.
 And it's giving us what shape?
 
-924
+923
 00:52:51,780 --> 00:52:54,020
 So PyTorch will come here
 and it will see that these shapes
 
-925
+924
 00:52:54,100 --> 00:52:55,461
 are not the same.
 
-926
+925
 00:52:55,541 --> 00:52:58,102
 So it will create a batch dimension here.
 
-927
+926
 00:52:58,182 --> 00:53:00,043
 And this is a batched matrix multiply.
 
-928
+927
 00:53:01,024 --> 00:53:03,125
 And so it will apply
 this matrix multiplication
 
-929
+928
 00:53:03,205 --> 00:53:07,927
 in all the batch elements
 in parallel and individually.
 
-930
+929
 00:53:08,007 --> 00:53:10,728
 And then for each batch element,
 there will be a T by T
 
-931
+930
 00:53:10,808 --> 00:53:14,240
 multiplying T by C
 exactly as we had below.
 
-932
+931
 00:53:16,800 --> 00:53:20,353
 So this will now create B by T by C.
 
-933
+932
 00:53:21,538 --> 00:53:25,345
 And xbow2 will now become
 identical to xbow.
 
-934
+933
 00:53:26,546 --> 00:53:33,546
 So we can see that torch.allclose
 of xbow and xbow2 should be True.
 
-935
+934
 00:53:35,250 --> 00:53:42,153
 Now, so this kind of convinces us
 that these are in fact the same.
 
-936
+935
 00:53:42,853 --> 00:53:46,014
 So xbow and xbow2, if I just print them,
 
-937
+936
 00:53:50,476 --> 00:53:52,617
 okay, we're not going to be able
 to just stare it down.
 
-938
+937
 00:53:52,697 --> 00:53:57,740
 But, well, let me try xbow
 basically just at the zeroth element
 
-939
+938
 00:53:57,777 --> 00:54:00,441
 and xbow2 at the zeroth element.
 So just the first batch.
 
-940
+939
 00:54:00,521 --> 00:54:04,242
 And we should see that this and that
 should be identical, which they are.
 
-941
+940
 00:54:05,402 --> 00:54:07,122
 Right? So what happened here?
 
-942
+941
 00:54:07,202 --> 00:54:10,923
 The trick is we were able to use
 batched matrix multiply
 
-943
+942
 00:54:11,003 --> 00:54:14,504
 to do this aggregation really.
 
-944
+943
 00:54:14,584 --> 00:54:16,584
 And it's a weighted aggregation.
 
-945
+944
 00:54:16,664 --> 00:54:20,605
 And the weights are specified
 in this T by T array.
 
-946
+945
 00:54:21,385 --> 00:54:23,226
 And we're basically doing weighted sums.
 
-947
+946
 00:54:23,746 --> 00:54:28,727
 And these weighted sums are according
 to the weights inside here
 
-948
+947
 00:54:28,807 --> 00:54:31,327
 that take on sort of this triangular form.
 
-949
+948
 00:54:32,128 --> 00:54:34,588
 And so that means that a token
 at the t-th dimension
 
-950
+949
 00:54:34,668 --> 00:54:40,510
 will only get sort of information
 from the tokens preceding it.
 
-951
+950
 00:54:40,590 --> 00:54:42,130
 So that's exactly what we want.
 
-952
+951
 00:54:42,210 --> 00:54:44,711
 And finally, I would like
 to rewrite it in one more way.
 
-953
+952
 00:54:45,451 --> 00:54:47,192
 And we're going to see why that's useful.
 
-954
+953
 00:54:48,032 --> 00:54:49,552
 So this is the third version
 
-955
+954
 00:54:49,632 --> 00:54:52,253
 and it's also identical
 to the first and second,
 
-956
+955
 00:54:52,333 --> 00:54:54,813
 but let me talk through it.
 It uses softmax.
 
-957
+956
 00:54:55,633 --> 00:55:01,655
 So tril here is this matrix,
 lower triangular ones.
 
-958
+957
 00:55:02,675 --> 00:55:06,536
 wei begins as all zero. Okay.
 
-959
+958
 00:55:06,616 --> 00:55:09,576
 So if I just print wei in the beginning,
 it's all zero.
 
-960
+959
 00:55:10,537 --> 00:55:13,537
 Then I used masked_fill.
 
-961
+960
 00:55:14,177 --> 00:55:17,438
 So what this is doing is wei.masked_fill.
 
-962
+961
 00:55:17,518 --> 00:55:18,238
 It's all zeros.
 
-963
+962
 00:55:18,318 --> 00:55:20,459
 And I'm saying for all the elements
 
-964
+963
 00:55:20,539 --> 00:55:24,800
 where tril == 0,
 make them be negative infinity.
 
-965
+964
 00:55:25,401 --> 00:55:29,241
 So all the elements where tril is 0
 will become negative infinity now.
 
-966
+965
 00:55:30,142 --> 00:55:31,142
 So this is what we get.
 
-967
+966
 00:55:32,202 --> 00:55:34,943
 And then the final line here
 is softmax.
 
-968
+967
 00:55:37,223 --> 00:55:40,764
 So if I take a softmax along
-every single-- so dim is -1.
+every single—so dim is -1.
 
-969
+968
 00:55:40,844 --> 00:55:44,305
 So along every single row,
 if I do a softmax,
 
-970
+969
 00:55:44,385 --> 00:55:45,365
 what is that going to do?
 
-971
+970
 00:55:47,505 --> 00:55:53,807
-Well, softmax is, it's also
-like a normalization operation, right?
+Well, softmax is, it's also like  
+a normalization operation, right?
 
-972
+971
 00:55:54,607 --> 00:55:57,367
 And so spoiler alert,
 you get the exact same matrix.
 
-973
+972
 00:55:58,988 --> 00:56:00,348
 Let me bring back the softmax.
 
-974
+973
 00:56:01,248 --> 00:56:02,649
 And recall that in softmax,
 
-975
+974
 00:56:02,729 --> 00:56:05,129
 we're going to exponentiate
 every single one of these,
 
-976
+975
 00:56:05,789 --> 00:56:07,510
 and then we're going to divide
 by the sum.
 
-977
+976
 00:56:08,250 --> 00:56:10,871
 And so if we exponentiate
 every single element here,
 
-978
+977
 00:56:10,951 --> 00:56:12,411
 we're going to get a 1.
 
-979
+978
 00:56:12,491 --> 00:56:16,972
 And here we're going to get basically 0,
 0, 0, 0, 0, 0, everywhere else.
 
-980
+979
 00:56:17,052 --> 00:56:20,153
 And then when we normalize,
 we just get 1.
 
-981
+980
 00:56:20,233 --> 00:56:23,174
 Here we're going to get 1, 1,
 and then zeros.
 
-982
+981
 00:56:23,254 --> 00:56:25,234
 And then softmax will again divide,
 
-983
+982
 00:56:25,314 --> 00:56:27,634
 and this will give us 0.5, 0.5,
 and so on.
 
-984
+983
 00:56:28,175 --> 00:56:32,575
 And so this is also the same way
 to produce this mask.
 
-985
+984
 00:56:33,356 --> 00:56:35,416
 Now, the reason that this is
 a bit more interesting,
 
-986
+985
 00:56:35,496 --> 00:56:37,917
 and the reason we're going to end up
 using it in self-attention
 
-987
+986
 00:56:38,797 --> 00:56:43,998
 is that these weights here
 begin with 0.
 
-988
+987
 00:56:44,078 --> 00:56:46,458
 And you can think of this
 as like an interaction strength
 
-989
+988
 00:56:46,538 --> 00:56:47,719
 or like an affinity.
 
-990
+989
 00:56:48,259 --> 00:56:53,240
 So basically it's telling us
 how much of each token from the past
 
-991
+990
 00:56:53,320 --> 00:56:55,882
 do we want to aggregate and average up?
 
-992
+991
 00:56:57,102 --> 00:57:01,985
 And then this line is saying
 tokens from the past cannot communicate.
 
-993
+992
 00:57:02,065 --> 00:57:03,765
 By setting them to negative infinity,
 
-994
+993
 00:57:03,845 --> 00:57:06,046
 we're saying that
 we will not aggregate anything
 
-995
+994
 00:57:06,126 --> 00:57:07,027
 from those tokens.
 
-996
+995
 00:57:08,307 --> 00:57:10,408
 And so basically this then goes
 through softmax
 
-997
+996
 00:57:10,488 --> 00:57:13,789
 and this is the aggregation
 through matrix multiplication.
 
-998
+997
 00:57:14,990 --> 00:57:18,111
 And so what this is now is,
 you can think of these as—
 
-999
+998
 00:57:18,852 --> 00:57:22,213
 these zeros are currently just set by us
 to be zero,
 
-1000
+999
 00:57:22,293 --> 00:57:27,095
 but a quick preview is that
 these affinities between the tokens
 
-1001
+1000
 00:57:27,175 --> 00:57:29,136
 are not going to be just constant at zero.
 
-1002
+1001
 00:57:29,216 --> 00:57:31,097
 They're going to be data-dependent.
 
-1003
+1002
 00:57:31,177 --> 00:57:33,578
 These tokens are going to start
 looking at each other,
 
-1004
+1003
 00:57:33,658 --> 00:57:36,939
 and some tokens will find other tokens
 more or less interesting.
 
-1005
+1004
 00:57:37,561 --> 00:57:39,522
 And depending on what their values are,
 
-1006
+1005
 00:57:39,602 --> 00:57:42,683
 they're going to find each other
 interesting to different amounts.
 
-1007
+1006
 00:57:42,763 --> 00:57:44,704
 And I'm going to call those affinities,
 I think.
 
-1008
+1007
 00:57:45,225 --> 00:57:46,605
 And then here we are saying,
 
-1009
+1008
 00:57:46,685 --> 00:57:48,826
 the future cannot communicate
 with the past.
 
-1010
+1009
 00:57:48,906 --> 00:57:50,147
 We're going to clamp them.
 
-1011
+1010
 00:57:51,087 --> 00:57:53,108
 And then when we normalize and sum,
 
-1012
+1011
 00:57:53,188 --> 00:57:55,989
 we're going to aggregate
 sort of their values
 
-1013
+1012
 00:57:56,069 --> 00:57:57,950
 depending on how interesting
 they find each other.
 
-1014
+1013
 00:57:58,451 --> 00:58:00,732
 And so that's the preview
 for self-attention.
 
-1015
+1014
 00:58:00,812 --> 00:58:04,233
 And basically long story short
 from this entire section
 
-1016
+1015
 00:58:04,313 --> 00:58:08,675
 is that you can do weighted aggregations
 of your past elements
 
-1017
+1016
 00:58:10,816 --> 00:58:14,838
 by using matrix multiplication
 of a lower triangular fashion.
 
-1018
+1017
 00:58:15,478 --> 00:58:18,333
 And then the elements here
 in the lower triangular part
 
-1019
+1018
 00:58:18,416 --> 00:58:22,712
 are telling you how much of each element
 fuses into this position.
 
-1020
+1019
 00:58:23,373 --> 00:58:26,814
 So we're going to use this trick now
 to develop the self-attention block.
 
-1021
+1020
 00:58:26,894 --> 00:58:29,235
 So first let's get some quick
 preliminaries out of the way.
 
-1022
+1021
 00:58:30,436 --> 00:58:33,217
 First, the thing I'm kind of bothered by
 is that you see how we're passing in
 
-1023
+1022
 00:58:33,297 --> 00:58:34,818
 vocab_size into the constructor.
 
-1024
+1023
 00:58:34,898 --> 00:58:35,738
 There's no need to do that
 
-1025
+1024
 00:58:35,818 --> 00:58:39,340
 because vocab_size is already defined
 up top as a global variable.
 
-1026
+1025
 00:58:39,420 --> 00:58:41,220
 So there's no need
 to pass this stuff around.
 
-1027
+1026
 00:58:42,581 --> 00:58:44,262
 Next, what I want to do is,
 
-1028
+1027
 00:58:44,342 --> 00:58:47,803
 I want to create
 like a level of indirection here,
 
-1029
+1028
 00:58:47,883 --> 00:58:52,065
 where we don't directly go
 to the embedding for the logits,
 
-1030
+1029
 00:58:52,145 --> 00:58:54,226
 but instead we go through this
 intermediate phase,
 
-1031
+1030
 00:58:54,306 --> 00:58:57,127
 because we're going to start
 making that bigger.
 
-1032
+1031
 00:58:57,207 --> 00:58:59,908
 So let me introduce a new variable n_embd.
 
-1033
+1032
 00:59:00,889 --> 00:59:03,089
 It's short for number
 of embedding dimensions.
 
-1034
+1033
 00:59:03,651 --> 00:59:09,012
 So n_embd here will be, say, 32.
 
-1035
+1034
 00:59:09,092 --> 00:59:11,372
 That was a suggestion
 from GitHub Copilot, by the way.
 
-1036
+1035
 00:59:11,912 --> 00:59:14,233
 It also suggests 32,
 which is a good number.
 
-1037
+1036
 00:59:15,433 --> 00:59:18,954
 So this is an embedding table
 and only 32-dimensional embeddings.
 
-1038
+1037
 00:59:19,954 --> 00:59:23,055
 So then here, this is not going to give us
 logits directly.
 
-1039
+1038
 00:59:23,135 --> 00:59:25,755
 Instead, this is going to give us
 token embeddings.
 
-1040
+1039
 00:59:25,835 --> 00:59:27,096
 That's what I'm going to call it.
 
-1041
+1040
 00:59:27,176 --> 00:59:29,596
 And then to go from the token embeddings
 to the logits,
 
-1042
+1041
 00:59:29,676 --> 00:59:31,497
 we're going to need a linear layer.
 
-1043
+1042
 00:59:31,577 --> 00:59:35,397
 So self.lm_head, let's call it
 short for language modeling head,
 
-1044
+1043
 00:59:36,198 --> 00:59:39,058
 is nn.Linear from n_embd
 up to vocab_size.
 
-1045
+1044
 00:59:39,839 --> 00:59:41,119
 And then when we swing over here,
 
-1046
+1045
 00:59:41,199 --> 00:59:44,940
 we're actually going to get the logits
 by exactly what the Copilot says.
 
-1047
+1046
 00:59:45,961 --> 00:59:50,563
 Now we have to be careful here
 because this C and this C are not equal.
 
-1048
+1047
 00:59:51,484 --> 00:59:54,125
 This is n_embd C
 and this is vocab_size.
 
-1049
+1048
 00:59:54,985 --> 00:59:57,486
 So let's just say
 that n_embd is equal to C.
 
-1050
+1049
 00:59:58,847 --> 01:00:02,008
 And then this just creates
 one spurious layer of interaction
 
-1051
+1050
 01:00:02,088 --> 01:00:05,470
 through a linear layer,
 but this should basically run.
 
-1052
+1051
 01:00:12,333 --> 01:00:13,593
 So we see that this runs,
 
-1053
+1052
 01:00:13,673 --> 01:00:18,676
 and this currently looks kind of spurious,
 but we're going to build on top of this.
 
-1054
+1053
 01:00:18,756 --> 01:00:22,017
 Now, next up so far,
 we've taken these indices
 
-1055
+1054
 01:00:22,097 --> 01:00:27,440
 and we've encoded them based on
 the identity of the tokens inside idx.
 
-1056
+1055
 01:00:28,101 --> 01:00:31,201
 The next thing that people very often do
 is that we're not just encoding
 
-1057
+1056
 01:00:31,281 --> 01:00:34,302
 the identity of these tokens,
 but also their position.
 
-1058
+1057
 01:00:34,842 --> 01:00:38,163
 So we're going to have a second
 position embedding table here.
 
-1059
+1058
 01:00:38,243 --> 01:00:43,904
 So self.position_embedding_table
 is an embedding of block_size by n_embd.
 
-1060
+1059
 01:00:43,984 --> 01:00:46,785
 And so each position
 from 0 to block_size - 1
 
-1061
+1060
 01:00:46,865 --> 01:00:48,525
 will also get its own embedding vector.
 
-1062
+1061
 01:00:49,485 --> 01:00:53,946
 And then here, first, let me decode
 B by T from idx.shape.
 
-1063
+1062
 01:00:55,346 --> 01:00:57,227
 And then here,
 we're also going to have pos_emb,
 
-1064
+1063
 01:00:57,867 --> 01:00:59,267
 which is the positional embedding.
 
-1065
+1064
 01:00:59,347 --> 01:01:01,508
 And this is torch.arange.
 
-1066
+1065
 01:01:01,588 --> 01:01:06,069
 So this will be basically just integers
 from 0 to T - 1.
 
-1067
+1066
 01:01:06,149 --> 01:01:09,629
 And all of those integers from 0 to T - 1
 get embedded through the table
 
-1068
+1067
 01:01:09,709 --> 01:01:10,910
 to create a T by C.
 
-1069
+1068
 01:01:12,221 --> 01:01:15,642
 And then here, this gets renamed
 to just say x,
 
-1070
+1069
 01:01:16,222 --> 01:01:19,484
 and x will be the addition
 of the token embeddings
 
-1071
+1070
 01:01:19,564 --> 01:01:20,824
 with the positional embeddings.
 
-1072
+1071
 01:01:21,845 --> 01:01:23,786
 And here, the broadcasting
 will work out.
 
-1073
+1072
 01:01:23,866 --> 01:01:26,247
 So B by T by C plus T by C,
 
-1074
+1073
 01:01:26,327 --> 01:01:29,688
 this gets right-aligned,
 a new dimension of 1 gets added,
 
-1075
+1074
 01:01:29,768 --> 01:01:31,609
 and it gets broadcasted across batch.
 
-1076
+1075
 01:01:32,730 --> 01:01:36,391
 So at this point, x holds not just
 the token identities,
 
-1077
+1076
 01:01:36,471 --> 01:01:38,852
 but the positions
 at which these tokens occur.
 
-1078
+1077
 01:01:39,552 --> 01:01:41,853
 And this is currently not that useful,
 because of course,
 
-1079
+1078
 01:01:41,933 --> 01:01:43,374
 we just have a simple bigram model.
 
-1080
+1079
 01:01:43,454 --> 01:01:44,935
 So it doesn't matter if you're
 in the fifth position,
 
-1081
+1080
 01:01:45,015 --> 01:01:46,936
 the second position or wherever,
 
-1082
+1081
 01:01:47,016 --> 01:01:49,557
 it's all translation invariant
 at this stage.
 
-1083
+1082
 01:01:49,637 --> 01:01:51,518
 So this information
 currently wouldn't help.
 
-1084
+1083
 01:01:52,018 --> 01:01:54,219
 But as we work
 on the self-attention block,
 
-1085
+1084
 01:01:54,299 --> 01:01:55,719
 we'll see that this starts to matter.
 
-1086
+1085
 01:01:59,801 --> 01:02:02,082
 Okay, so now we get
 the crux of self-attention.
 
-1087
+1086
 01:02:02,162 --> 01:02:03,802
 So this is probably
 the most important part
 
-1088
+1087
 01:02:03,882 --> 01:02:05,343
 of this video to understand.
 
-1089
+1088
 01:02:06,403 --> 01:02:08,064
 We're going to implement
 a small self-attention
 
-1090
+1089
 01:02:08,144 --> 01:02:10,565
 for a single individual head,
 as they're called.
 
-1091
+1090
 01:02:11,125 --> 01:02:13,086
 So we start off with where we were.
 
-1092
+1091
 01:02:13,166 --> 01:02:14,587
 So all of this code is familiar.
 
-1093
+1092
 01:02:15,327 --> 01:02:18,608
 So right now, I'm working with an example
 where I changed the number of channels
 
-1094
+1093
 01:02:18,688 --> 01:02:20,029
 from 2 to 32.
 
-1095
+1094
 01:02:20,109 --> 01:02:23,470
 So we have a 4 by 8 arrangement of tokens.
 
-1096
+1095
 01:02:24,871 --> 01:02:28,172
 And the information at each token
 is currently 32-dimensional,
 
-1097
+1096
 01:02:28,252 --> 01:02:30,153
 but we are just working
 with random numbers.
 
-1098
+1097
 01:02:31,294 --> 01:02:35,536
 Now we saw here that the code
 as we had it before
 
-1099
+1098
 01:02:35,616 --> 01:02:41,018
 does a simple average
 of all the past tokens
 
-1100
+1099
 01:02:41,098 --> 01:02:42,358
 and the current token.
 
-1101
-01:02:42,438 --> 01:02:43,400
+1100
+01:02:42,438 --> 01:02:44,880
 So it's just the previous information
 and current information
 
-1102
-01:02:43,480 --> 01:02:46,701
+1101
+01:02:44,910 --> 01:02:46,701
 is just being mixed together
 in an average.
 
-1103
+1102
 01:02:47,221 --> 01:02:49,421
 And that's what this code
 currently achieves.
 
-1104
+1103
 01:02:49,501 --> 01:02:52,222
 And it does so by creating
 this lower triangular structure,
 
-1105
+1104
 01:02:52,302 --> 01:02:57,643
 which allows us to mask out
 this weight matrix that we create.
 
-1106
+1105
 01:02:57,723 --> 01:03:00,604
 So we mask it out
 and then we normalize it.
 
-1107
+1106
 01:03:00,684 --> 01:03:05,805
 And currently, when we initialize
 the affinities between all the different
 
-1108
+1107
 01:03:05,885 --> 01:03:09,086
 sort of tokens or nodes—
 I'm going to use those terms
 
-1109
+1108
 01:03:09,166 --> 01:03:09,899
 interchangeably.
 
-1110
+1109
 01:03:10,606 --> 01:03:15,067
 So when we initialize the affinities
 between all the different tokens to be 0,
 
-1111
+1110
 01:03:15,147 --> 01:03:18,107
 then we see that wei gives us
 this structure
 
-1112
+1111
 01:03:18,187 --> 01:03:22,268
 where every single row
 has these uniform numbers.
 
-1113
+1112
 01:03:22,348 --> 01:03:26,409
 And so that's what then
 in this matrix multiply
 
-1114
+1113
 01:03:26,489 --> 01:03:28,730
 makes it so that
 we're doing a simple average.
 
-1115
+1114
 01:03:29,551 --> 01:03:34,652
 Now, we don't actually want this
 to be all uniform,
 
-1116
+1115
 01:03:34,732 --> 01:03:38,532
 because different tokens will find
 different other tokens
 
-1117
+1116
 01:03:38,612 --> 01:03:39,853
 more or less interesting.
 
-1118
+1117
 01:03:39,933 --> 01:03:41,493
 And we want that to be data-dependent.
 
-1119
+1118
 01:03:41,573 --> 01:03:43,414
 So for example, if I'm a vowel,
 
-1120
+1119
 01:03:43,494 --> 01:03:46,294
 then maybe I'm looking
 for consonants in my past.
 
-1121
+1120
 01:03:46,374 --> 01:03:48,295
 And maybe I want to know
 what those consonants are.
 
-1122
+1121
 01:03:48,375 --> 01:03:50,195
 And I want that information
 to flow to me.
 
-1123
+1122
 01:03:51,235 --> 01:03:54,256
 And so I want to now
 gather information from the past,
 
-1124
+1123
 01:03:54,336 --> 01:03:56,276
 but I want to do it
 in a data-dependent way.
 
-1125
+1124
 01:03:56,356 --> 01:03:58,397
 And this is the problem
 that self-attention solves.
 
-1126
+1125
 01:03:59,057 --> 01:04:02,378
 Now, the way self-attention solves this
 is the following.
 
-1127
+1126
 01:04:02,458 --> 01:04:08,119
 Every single node or every single token
 at each position will emit two vectors.
 
-1128
+1127
 01:04:08,659 --> 01:04:12,240
 It will emit a query
 and it will emit a key.
 
-1129
+1128
 01:04:13,520 --> 01:04:17,681
 Now, the query vector, roughly speaking,
 is what am I looking for?
 
-1130
+1129
 01:04:18,421 --> 01:04:21,522
 And the key vector, roughly speaking,
 is what do I contain?
 
-1131
+1130
 01:04:22,722 --> 01:04:27,923
 And then the way we get the affinities
 between these tokens now in a sequence
 
-1132
+1131
 01:04:28,504 --> 01:04:32,024
 is we basically just do a dot product
 between the keys and the queries.
 
-1133
+1132
 01:04:32,724 --> 01:04:37,385
 So my query dot products with all the keys
 of all the other tokens,
 
-1134
+1133
 01:04:37,465 --> 01:04:40,786
 and that dot product now becomes wei.
 
-1135
+1134
 01:04:42,847 --> 01:04:46,887
 And so if the key and the query
 are sort of aligned,
 
-1136
+1135
 01:04:46,967 --> 01:04:48,888
 they will interact to a very high amount,
 
-1137
+1136
 01:04:48,968 --> 01:04:53,509
 and then I will get to learn more
 about that specific token
 
-1138
+1137
 01:04:53,589 --> 01:04:56,129
 as opposed to any other token
 in the sequence.
 
-1139
+1138
 01:04:56,209 --> 01:04:57,470
 So let's implement this now.
 
-1140
+1139
 01:05:01,440 --> 01:05:06,836
 We're going to implement a single
 what's called head of self-attention.
 
-1141
+1140
 01:05:07,976 --> 01:05:09,476
 So this is just one head.
 
-1142
+1141
 01:05:09,556 --> 01:05:11,337
 There's a hyperparameter involved
 with these heads,
 
-1143
+1142
 01:05:11,417 --> 01:05:12,818
 which is the head size.
 
-1144
+1143
 01:05:13,438 --> 01:05:16,579
 And then here I'm initializing
 linear modules,
 
-1145
+1144
 01:05:16,659 --> 01:05:18,060
 and I'm using bias=False.
 
-1146
+1145
 01:05:18,140 --> 01:05:20,181
 So these are just going to apply
 a matrix multiply
 
-1147
+1146
 01:05:20,261 --> 01:05:21,582
 with some fixed weights.
 
-1148
+1147
 01:05:22,682 --> 01:05:29,682
 And now let me produce a k and q
 by forwarding these modules on x.
 
-1149
+1148
 01:05:30,926 --> 01:05:36,109
 So the size of this will now become
 B by T by 16,
 
-1150
+1149
 01:05:36,189 --> 01:05:37,486
 because that is the head size.
 
-1151
+1150
 01:05:37,963 --> 01:05:40,126
 And the same here, B by T by 16,
 
-1152
+1151
 01:05:45,562 --> 01:05:46,965
 this being the head size.
 
-1153
+1152
 01:05:47,525 --> 01:05:50,946
 So you see here that when I forward
 this linear on top of my x,
 
-1154
+1153
 01:05:51,487 --> 01:05:55,228
 all the tokens in all the positions
 in the B by T arrangement,
 
-1155
+1154
 01:05:55,308 --> 01:05:59,610
 all of them in parallel and independently
 produce a key and a query.
 
-1156
+1155
 01:05:59,690 --> 01:06:01,291
 So no communication has happened yet.
 
-1157
+1156
 01:06:02,511 --> 01:06:04,012
 But the communication comes now.
 
-1158
+1157
 01:06:04,092 --> 01:06:07,213
 All the queries will dot product
 with all the keys.
 
-1159
+1158
 01:06:08,514 --> 01:06:10,875
 So basically what we want is,
 we want wei now,
 
-1160
+1159
 01:06:10,955 --> 01:06:15,897
 or the affinities between these,
 to be query multiplying key.
 
-1161
+1160
 01:06:16,477 --> 01:06:19,078
 But we have to be careful—
 we can't matrix multiply this.
 
-1162
+1161
 01:06:19,158 --> 01:06:21,921
 We actually need to transpose k.
 
-1163
+1162
 01:06:22,001 --> 01:06:26,743
 But we have to be also careful
 because you have the batch dimension.
 
-1164
+1163
 01:06:26,823 --> 01:06:31,185
 So in particular, we want to transpose
 the last two dimensions,
 
-1165
+1164
 01:06:31,265 --> 01:06:32,946
 dimension -1 and dimension -2,
 
-1166
+1165
 01:06:33,026 --> 01:06:37,468
 so -2, -1.
 
-1167
+1166
 01:06:37,548 --> 01:06:41,489
 And so this matrix multiply now
 will basically do the following:
 
-1168
+1167
 01:06:41,569 --> 01:06:48,072
 B by T by 16 matrix multiplies
 B by 16 by T
 
-1169
+1168
 01:06:48,832 --> 01:06:52,194
 to give us B by T by T.
 
-1170
+1169
 01:06:54,395 --> 01:06:55,228
 Right?
 
-1171
+1170
 01:06:56,055 --> 01:06:57,976
 So for every row of B,
 
-1172
+1171
 01:06:58,056 --> 01:07:00,557
 we're now going to have
 a T-squared matrix
 
-1173
+1172
 01:07:00,637 --> 01:07:01,878
 giving us the affinities.
 
-1174
+1173
 01:07:01,958 --> 01:07:03,278
 And these are now the wei.
 
-1175
+1174
 01:07:03,879 --> 01:07:05,651
 So they're not zeros.
 
-1176
+1175
 01:07:05,731 --> 01:07:08,952
 They are now coming from this dot product
 between the keys and the queries.
 
-1177
+1176
 01:07:09,733 --> 01:07:12,314
 So this can now run. I can run this.
 
-1178
+1177
 01:07:13,194 --> 01:07:17,336
 And the weighted aggregation now
 is a function in a data-dependent manner
 
-1179
+1178
 01:07:17,416 --> 01:07:19,537
 between the keys and queries
 of these nodes.
 
-1180
+1179
 01:07:20,277 --> 01:07:25,619
 So just inspecting what happened here,
 the wei takes on this form.
 
-1181
+1180
 01:07:26,380 --> 01:07:29,741
 And you see that before,
 wei was just a constant.
 
-1182
+1181
 01:07:29,821 --> 01:07:32,923
 So it was applied in the same way
 to all the batch elements.
 
-1183
+1182
 01:07:33,003 --> 01:07:36,444
 But now every single batch element
 will have different sort of wei,
 
-1184
+1183
 01:07:36,524 --> 01:07:40,386
 because every single batch element
 contains different tokens
 
-1185
+1184
 01:07:40,466 --> 01:07:41,526
 at different positions.
 
-1186
+1185
 01:07:41,606 --> 01:07:43,207
 And so this is now data-dependent.
 
-1187
+1186
 01:07:43,947 --> 01:07:47,950
 So when we look at just the zeroth row,
 for example, in the input,
 
-1188
+1187
 01:07:48,030 --> 01:07:50,871
 these are the weights that came out.
 
-1189
+1188
 01:07:50,951 --> 01:07:53,251
 And so you can see now
 that they're not just exactly uniform.
 
-1190
+1189
 01:07:54,952 --> 01:07:57,552
 And in particular,
 as an example here for the last row,
 
-1191
+1190
 01:07:57,632 --> 01:07:59,233
 this was the eighth token.
 
-1192
+1191
 01:07:59,313 --> 01:08:01,653
 And the eighth token knows
 what content it has,
 
-1193
+1192
 01:08:01,733 --> 01:08:03,494
 and it knows at what position it's in.
 
-1194
+1193
 01:08:04,094 --> 01:08:08,395
 And now the eighth token,
 based on that, creates a query:
 
-1195
+1194
 01:08:08,475 --> 01:08:09,995
 "Hey, I'm looking for this kind of stuff.
 
-1196
+1195
 01:08:10,955 --> 01:08:12,636
 I'm a vowel. I'm on the eighth position.
 
-1197
+1196
 01:08:12,716 --> 01:08:16,356
 I'm looking for any consonants
 at positions up to 4."
 
-1198
+1197
 01:08:16,436 --> 01:08:18,917
 And then all the nodes get to emit keys.
 
-1199
+1198
 01:08:19,457 --> 01:08:20,997
 And maybe one of the channels could be:
 
-1200
+1199
 01:08:21,818 --> 01:08:25,138
 "I am a consonant,
 and I am in a position up to 4."
 
-1201
+1200
 01:08:25,218 --> 01:08:29,199
 And that key would have a high number
 in that specific channel.
 
-1202
+1201
 01:08:29,279 --> 01:08:31,480
 And that's how the query and the key,
 when they dot product,
 
-1203
+1202
 01:08:31,560 --> 01:08:33,781
 they can find each other
 and create a high affinity.
 
-1204
+1203
 01:08:34,641 --> 01:08:37,862
 And when they have a high affinity—
 like say, this token
 
-1205
+1204
 01:08:37,942 --> 01:08:41,102
 was pretty interesting
 to this eighth token—
 
-1206
+1205
 01:08:42,323 --> 01:08:45,103
 when they have a high affinity,
 then through the softmax,
 
-1207
+1206
 01:08:45,183 --> 01:08:49,144
 I will end up aggregating a lot
 of its information into my position.
 
-1208
+1207
 01:08:49,224 --> 01:08:51,264
 And so I'll get to learn a lot about it.
 
-1209
+1208
 01:08:52,605 --> 01:08:57,486
 Now, just this, we're looking at wei
 after this has already happened.
 
-1210
+1209
 01:08:59,246 --> 01:09:00,867
 Let me erase this operation as well.
 
-1211
+1210
 01:09:00,947 --> 01:09:03,207
 So let me erase the masking
 and the softmax,
 
-1212
+1211
 01:09:03,287 --> 01:09:05,748
 just to show you the under-the-hood
 internals and how that works.
 
-1213
+1212
 01:09:06,488 --> 01:09:10,849
 So without the masking and the softmax,
 wei comes out like this, right?
 
-1214
+1213
 01:09:10,929 --> 01:09:12,609
 This is the outputs of the dot products.
 
-1215
+1214
 01:09:13,669 --> 01:09:15,680
 And these are the raw outputs,
 and they take on values
 
-1216
+1215
 01:09:15,760 --> 01:09:18,501
 from negative 2 to positive 2, et cetera.
 
-1217
+1216
 01:09:19,681 --> 01:09:23,702
 So that's the raw interactions
 and raw affinities between all the nodes.
 
-1218
+1217
 01:09:24,262 --> 01:09:26,603
 But now, if I'm a fifth node,
 
-1219
+1218
 01:09:26,683 --> 01:09:29,383
 I will not want to aggregate anything
 from the sixth node,
 
-1220
+1219
 01:09:29,463 --> 01:09:31,204
 seventh node, and the eighth node.
 
-1221
+1220
 01:09:31,284 --> 01:09:34,805
 So actually, we use
 the upper triangular masking.
 
-1222
+1221
 01:09:34,885 --> 01:09:36,665
 So those are not allowed to communicate.
 
-1223
+1222
 01:09:38,305 --> 01:09:41,946
 And now, we actually want
 to have a nice distribution.
 
-1224
+1223
 01:09:42,446 --> 01:09:45,527
 So we don't want to aggregate
 negative 0.11 of this node.
 
-1225
+1224
 01:09:45,607 --> 01:09:46,487
 That's crazy.
 
-1226
+1225
 01:09:46,567 --> 01:09:48,848
 So instead, we exponentiate
 and normalize.
 
-1227
+1226
 01:09:48,928 --> 01:09:51,568
 And now, we get a nice distribution
 that sums to 1.
 
-1228
+1227
 01:09:51,648 --> 01:09:53,629
 And this is telling us now
 in a data-dependent manner
 
-1229
+1228
 01:09:53,709 --> 01:09:57,570
 how much of information to aggregate
 from any of these tokens in the past.
 
-1230
+1229
 01:09:59,461 --> 01:10:04,863
 So that's wei, and it's not zeros anymore,
 but it's calculated in this way.
 
-1231
+1230
 01:10:04,943 --> 01:10:10,125
 Now, there's one more part
 to a single self-attention head.
 
-1232
+1231
 01:10:10,205 --> 01:10:11,966
 And that is that
 when we do the aggregation,
 
-1233
+1232
 01:10:12,046 --> 01:10:14,447
 we don't actually aggregate
 the tokens exactly.
 
-1234
+1233
 01:10:15,708 --> 01:10:19,289
 We produce one more value here,
 and we call that the value.
 
-1235
+1234
 01:10:21,110 --> 01:10:23,051
 So in the same way
 that we produced key and query,
 
-1236
+1235
 01:10:23,131 --> 01:10:24,932
 we're also going to create a value.
 
-1237
+1236
 01:10:25,992 --> 01:10:32,015
 And then here, we don't aggregate x.
 
-1238
+1237
 01:10:32,095 --> 01:10:33,756
 We calculate a v,
 
-1239
+1238
 01:10:33,836 --> 01:10:38,938
 which is just achieved by propagating
 this linear on top of x again.
 
-1240
+1239
 01:10:39,018 --> 01:10:42,619
 And then we output wei multiplied by v.
 
-1241
+1240
 01:10:43,141 --> 01:10:47,383
 So v is the elements that we aggregate
 or the vector that we aggregate
 
-1242
+1241
 01:10:47,463 --> 01:10:48,543
 instead of the raw x.
 
-1243
+1242
 01:10:49,764 --> 01:10:51,785
 And now, of course,
 this will make it so
 
-1244
+1243
 01:10:51,865 --> 01:10:54,926
 that the output here of the single head
 will be 16-dimensional,
 
-1245
+1244
 01:10:55,006 --> 01:10:56,867
 because that is the head size.
 
-1246
+1245
 01:10:58,327 --> 01:11:01,689
 So you can think of x as kind of like
 private information to this token,
 
-1247
+1246
 01:11:01,769 --> 01:11:03,590
 if you think about it that way.
 
-1248
+1247
 01:11:03,670 --> 01:11:05,791
 So x is kind of private to this token.
 
-1249
+1248
 01:11:05,871 --> 01:11:08,972
 So I'm a fifth token,
 and I have some identity.
 
-1250
+1249
 01:11:09,052 --> 01:11:12,513
 And my information is kept in vector x.
 
-1251
+1250
 01:11:13,134 --> 01:11:15,435
 And now, for the purposes
 of the single head,
 
-1252
+1251
 01:11:15,515 --> 01:11:17,355
 here's what I'm interested in.
 
-1253
+1252
 01:11:17,435 --> 01:11:18,956
 Here's what I have.
 
-1254
+1253
 01:11:19,556 --> 01:11:23,078
 And if you find me interesting,
 here's what I will communicate to you.
 
-1255
+1254
 01:11:23,158 --> 01:11:24,378
 And that's stored in v.
 
-1256
+1255
 01:11:25,079 --> 01:11:27,041
 And so v is the thing
 that gets aggregated
 
-1257
+1256
 01:11:27,121 --> 01:11:30,682
 for the purposes of this single head
 between the different nodes.
 
-1258
+1257
 01:11:31,663 --> 01:11:35,304
 And that's basically
 the self-attention mechanism.
 
-1259
+1258
 01:11:36,425 --> 01:11:37,345
 This is what it does.
 
-1260
+1259
 01:11:38,086 --> 01:11:41,627
 There are a few notes
 that I would like to make about attention.
 
-1261
+1260
 01:11:41,707 --> 01:11:45,109
 Number one,
 attention is a communication mechanism.
 
-1262
+1261
 01:11:45,189 --> 01:11:45,769
 You can really think
 
-1263
+1262
 01:11:45,849 --> 01:11:47,770
 about it as a communication mechanism,
 
-1264
+1263
 01:11:47,850 --> 01:11:50,851
 where you have a number of nodes
 in a directed graph
 
-1265
+1264
 01:11:50,931 --> 01:11:53,572
 where basically you have edges pointing
 between nodes like this.
 
-1266
+1265
 01:11:54,793 --> 01:11:58,354
 And what happens is
 every node has some vector of information.
 
-1267
+1266
 01:11:58,434 --> 01:12:01,836
 And it gets to aggregate information
 via a weighted sum
 
-1268
+1267
 01:12:01,916 --> 01:12:03,817
 from all of the nodes that point to it.
 
-1269
+1268
 01:12:04,777 --> 01:12:06,618
 And this is done
 in a data-dependent manner,
 
-1270
+1269
 01:12:06,698 --> 01:12:09,199
 so depending on whatever data
 is actually stored at each node
 
-1271
+1270
 01:12:09,279 --> 01:12:10,359
 at any point in time.
 
-1272
+1271
 01:12:11,181 --> 01:12:13,941
 Now, our graph doesn't look like this.
 
-1273
+1272
 01:12:14,021 --> 01:12:15,622
 Our graph has a different structure.
 
-1274
+1273
 01:12:15,702 --> 01:12:18,322
 We have 8 nodes
 because the block_size is 8,
 
-1275
+1274
 01:12:18,402 --> 01:12:20,322
 and there's always 8 tokens.
 
-1276
+1275
 01:12:21,183 --> 01:12:24,583
 And the first node
 is only pointed to by itself.
 
-1277
+1276
 01:12:24,663 --> 01:12:26,824
 The second node
 is pointed to by the first node
 
-1278
+1277
 01:12:26,904 --> 01:12:27,744
 and itself,
 
-1279
+1278
 01:12:27,824 --> 01:12:29,664
 all the way up to the eighth node,
 
-1280
+1279
 01:12:29,744 --> 01:12:32,905
 which is pointed to
 by all the previous nodes and itself.
 
-1281
+1280
 01:12:33,705 --> 01:12:36,366
 And so that's the structure
 that our directed graph has
 
-1282
+1281
 01:12:36,446 --> 01:12:39,486
 or happens to have
 in an autoregressive sort of scenario
 
-1283
+1282
 01:12:39,566 --> 01:12:40,587
 like language modeling.
 
-1284
+1283
 01:12:41,127 --> 01:12:44,227
 But in principle, attention can be applied
 to any arbitrary directed graph.
 
-1285
+1284
 01:12:44,307 --> 01:12:46,608
 And it's just a communication mechanism
 between the nodes.
 
-1286
+1285
 01:12:47,128 --> 01:12:50,569
 The second note is that,
 notice that there's no notion of space.
 
-1287
+1286
 01:12:50,649 --> 01:12:55,250
 So attention simply acts
 over like a set of vectors in this graph.
 
-1288
+1287
 01:12:55,330 --> 01:12:57,571
 And so by default,
 these nodes have no idea
 
-1289
+1288
 01:12:57,651 --> 01:12:59,171
 where they are positioned in the space.
 
-1290
+1289
 01:12:59,251 --> 01:13:01,632
 And that's why we need
 to encode them positionally
 
-1291
+1290
 01:13:01,712 --> 01:13:05,533
 and sort of give them some information
 that anchors to a specific position
 
-1292
+1291
 01:13:05,613 --> 01:13:08,553
 so that they sort of know where they are.
 
-1293
+1292
 01:13:08,633 --> 01:13:10,854
 And this is different than,
 for example, from convolution,
 
-1294
+1293
 01:13:10,934 --> 01:13:13,894
 because if you run, for example,
 a convolution operation over some input,
 
-1295
+1294
 01:13:13,974 --> 01:13:18,475
 there is a very specific sort of layout
 of the information in space,
 
-1296
+1295
 01:13:18,555 --> 01:13:21,396
 and the convolutional filters
 sort of act in space.
 
-1297
+1296
 01:13:21,476 --> 01:13:24,757
 And so it's not like in attention.
 
-1298
+1297
 01:13:24,837 --> 01:13:27,597
 In attention, it's just a set of vectors
 out there in space,
 
-1299
+1298
 01:13:27,677 --> 01:13:28,738
 they communicate.
 
-1300
+1299
 01:13:28,818 --> 01:13:30,818
 And if you want them
 to have a notion of space,
 
-1301
+1300
 01:13:30,898 --> 01:13:32,579
 you need to specifically add it,
 
-1302
+1301
 01:13:32,659 --> 01:13:34,619
 which is what we've done
 when we calculated
 
-1303
+1302
 01:13:35,639 --> 01:13:36,700
 the positional encodings
 
-1304
+1303
 01:13:36,780 --> 01:13:40,201
 and added that information to the vectors.
 
-1305
+1304
 01:13:40,281 --> 01:13:41,741
 The next thing that I hope is very clear
 
-1306
+1305
 01:13:41,821 --> 01:13:44,402
 is that the elements
 across the batch dimension,
 
-1307
+1306
 01:13:44,482 --> 01:13:46,822
 which are independent examples,
 never talk to each other.
 
-1308
+1307
 01:13:46,902 --> 01:13:48,443
 They're always processed independently.
 
-1309
+1308
 01:13:48,523 --> 01:13:50,483
 And this is a batch matrix multiply
 
-1310
+1309
 01:13:50,563 --> 01:13:52,943
 that applies basically
 a matrix multiplication
 
-1311
+1310
 01:13:53,023 --> 01:13:55,204
 kind of in parallel
 across the batch dimension.
 
-1312
+1311
 01:13:55,284 --> 01:13:56,784
 So maybe it would be more accurate to say
 
-1313
+1312
 01:13:56,864 --> 01:14:00,625
 that in this analogy of a directed graph,
 we really have,
 
-1314
+1313
 01:14:00,705 --> 01:14:02,625
 because the batch_size is 4,
 we really have
 
-1315
+1314
 01:14:02,705 --> 01:14:05,606
 4 separate pools of 8 nodes.
 
-1316
+1315
 01:14:05,686 --> 01:14:07,326
 And those 8 nodes only talk to each other.
 
-1317
+1316
 01:14:07,406 --> 01:14:10,167
 But in total, there's like 32 nodes
 that are being processed.
 
-1318
+1317
 01:14:10,247 --> 01:14:13,628
 But there's sort of 4 separate pools of 8.
 
-1319
+1318
 01:14:13,708 --> 01:14:14,628
 You can look at it that way.
 
-1320
+1319
 01:14:15,388 --> 01:14:18,849
 The next note is that here
 in the case of language modeling,
 
-1321
+1320
 01:14:19,829 --> 01:14:22,651
 we have this specific structure
 of directed graph
 
-1322
+1321
 01:14:22,731 --> 01:14:26,653
 where the future tokens
 will not communicate to the past tokens.
 
-1323
+1322
 01:14:26,733 --> 01:14:30,274
 But this doesn't necessarily have to be
 the constraint in the general case.
 
-1324
+1323
 01:14:30,354 --> 01:14:31,735
 And in fact, in many cases,
 
-1325
+1324
 01:14:31,815 --> 01:14:36,457
 you may want to have all of the nodes
 talk to each other fully.
 
-1326
+1325
 01:14:36,537 --> 01:14:37,117
 So as an example,
 
-1327
+1326
 01:14:37,197 --> 01:14:40,179
 if you're doing sentiment analysis
 or something like that with a Transformer,
 
-1328
+1327
 01:14:40,259 --> 01:14:41,939
 you might have a number of tokens,
 
-1329
+1328
 01:14:42,019 --> 01:14:44,740
 and you may want to have them all
 talk to each other fully,
 
-1330
+1329
 01:14:45,281 --> 01:14:46,421
 because later you are predicting,
 
-1331
+1330
 01:14:46,501 --> 01:14:48,903
 for example,
 the sentiment of the sentence.
 
-1332
+1331
 01:14:48,983 --> 01:14:51,343
 And so it's okay for these nodes
 to talk to each other.
 
-1333
+1332
 01:14:51,944 --> 01:14:56,586
 And so in those cases, you will use
 an encoder block of self-attention.
 
-1334
+1333
 01:14:56,666 --> 01:14:59,407
 And all it means
 that it's an encoder block
 
-1335
+1334
 01:14:59,487 --> 01:15:01,908
 is that you will delete this line of code,
 
-1336
+1335
 01:15:01,988 --> 01:15:04,681
 allowing all the nodes
 to completely talk to each other.
 
-1337
+1336
 01:15:04,761 --> 01:15:07,882
 What we're implementing here
 is sometimes called a decoder block.
 
-1338
+1337
 01:15:07,962 --> 01:15:09,643
 And it's called a decoder
 
-1339
+1338
 01:15:10,323 --> 01:15:14,365
 because it is sort of like
 decoding language.
 
-1340
+1339
 01:15:14,445 --> 01:15:17,646
 And it's got this autoregressive format
 where you have to mask
 
-1341
+1340
 01:15:17,726 --> 01:15:21,468
 with the triangular matrix
 so that nodes from the future
 
-1342
+1341
 01:15:21,548 --> 01:15:24,889
 never talk to the past
 because they would give away the answer.
 
-1343
+1342
 01:15:25,510 --> 01:15:28,431
 And so basically, in encoder blocks,
 you would delete this,
 
-1344
+1343
 01:15:28,511 --> 01:15:29,832
 allow all the nodes to talk.
 
-1345
+1344
 01:15:29,912 --> 01:15:32,233
 In decoder blocks,
 this will always be present
 
-1346
+1345
 01:15:32,313 --> 01:15:34,714
 so that you have
 this triangular structure.
 
-1347
+1346
 01:15:34,794 --> 01:15:36,895
 But both are allowed
 and attention doesn't care.
 
-1348
+1347
 01:15:36,975 --> 01:15:39,796
 Attention supports
 arbitrary connectivity between nodes.
 
-1349
+1348
 01:15:39,876 --> 01:15:41,637
 The next thing I wanted to comment on is
 
-1350
+1349
 01:15:42,237 --> 01:15:44,978
 you keep hearing me say
 attention, self-attention, etc.
 
-1351
+1350
 01:15:45,058 --> 01:15:46,979
 There's actually also something called
 cross-attention.
 
-1352
+1351
 01:15:47,059 --> 01:15:48,461
 What is the difference?
 
-1353
+1352
 01:15:48,839 --> 01:15:54,433
 So basically, the reason this attention
 is self-attention
 
-1354
+1353
 01:15:54,513 --> 01:15:56,574
 is because the keys, queries,
 
-1355
+1354
 01:15:56,654 --> 01:16:00,476
 and the values are all coming
 from the same source, from x.
 
-1356
+1355
 01:16:00,996 --> 01:16:04,237
 So the same source x produces
 keys, queries, and values.
 
-1357
+1356
 01:16:04,317 --> 01:16:06,819
 So these nodes are self-attending.
 
-1358
+1357
 01:16:06,899 --> 01:16:09,960
 But in principle, attention is
 much more general than that.
 
-1359
+1358
 01:16:10,040 --> 01:16:12,201
 So for example,
 in encoder-decoder Transformers,
 
-1360
+1359
 01:16:12,901 --> 01:16:16,383
 you can have a case
 where the queries are produced from x.
 
-1361
+1360
 01:16:16,463 --> 01:16:19,924
 But the keys and the values come
 from a whole separate external source,
 
-1362
+1361
 01:16:20,004 --> 01:16:23,766
 and sometimes from encoder blocks
 that encode some context
 
-1363
+1362
 01:16:23,846 --> 01:16:25,467
 that we'd like to condition on.
 
-1364
+1363
 01:16:25,547 --> 01:16:27,167
 And so the keys and the values
 will actually come
 
-1365
+1364
 01:16:27,247 --> 01:16:28,908
 from a whole separate source.
 
-1366
+1365
 01:16:28,988 --> 01:16:30,729
 Those are nodes on the side.
 
-1367
+1366
 01:16:30,809 --> 01:16:32,513
 And here we're just producing queries,
 
-1368
+1367
 01:16:32,733 --> 01:16:34,711
 and we're reading off information
 from the side.
 
-1369
+1368
 01:16:35,231 --> 01:16:37,111
 So cross-attention is used
 
-1370
+1369
 01:16:37,191 --> 01:16:40,372
 when there's a separate source of nodes
 
-1371
+1370
 01:16:40,452 --> 01:16:43,773
 we'd like to pull information from
 into our nodes.
 
-1372
+1371
 01:16:43,853 --> 01:16:45,773
 And it's self-attention
 if we just have nodes
 
-1373
+1372
 01:16:45,853 --> 01:16:47,654
 that would like to look at each other
 and talk to each other.
 
-1374
+1373
 01:16:48,274 --> 01:16:51,334
 So this attention here
 happens to be self-attention.
 
-1375
+1374
 01:16:52,755 --> 01:16:56,756
 But in principle,
 attention is a lot more general.
 
-1376
+1375
 01:16:56,836 --> 01:16:58,936
 Okay, and the last note at this stage is
 
-1377
+1376
 01:16:59,016 --> 01:17:01,397
 if we come to the
 "Attention Is All You Need" paper here,
 
-1378
+1377
 01:17:01,477 --> 01:17:03,017
 we've already implemented attention.
 
-1379
+1378
 01:17:03,097 --> 01:17:07,738
 So given query, key, and value,
 we've multiplied the query on a key,
 
-1380
+1379
 01:17:07,818 --> 01:17:11,018
 we've softmaxed it,
 and then we are aggregating the values.
 
-1381
+1380
 01:17:11,699 --> 01:17:12,899
 There's one more thing
 that we're missing here,
 
-1382
+1381
 01:17:12,979 --> 01:17:16,541
 which is the dividing by 1 over
 square root of the head size.
 
-1383
+1382
 01:17:16,621 --> 01:17:18,402
 The d_k here is the head size.
 
-1384
+1383
 01:17:18,482 --> 01:17:20,583
 Why are they doing this?
 Why is this important?
 
-1385
+1384
 01:17:20,663 --> 01:17:23,484
 So they call it the scaled attention.
 
-1386
+1385
 01:17:24,024 --> 01:17:25,745
 And it's kind of like
 an important normalization
 
-1387
+1386
 01:17:25,825 --> 01:17:26,725
 to basically have.
 
-1388
+1387
 01:17:27,826 --> 01:17:30,287
 The problem is
 if you have unit Gaussian inputs,
 
-1389
+1388
 01:17:30,367 --> 01:17:33,609
 so 0 mean, unit variance,
 k and q are unit Gaussian,
 
-1390
+1389
 01:17:33,689 --> 01:17:35,590
 then if you just do wei naively,
 
-1391
+1390
 01:17:35,670 --> 01:17:37,971
 then you see that your wei
 actually will be,
 
-1392
+1391
 01:17:38,051 --> 01:17:40,112
 the variance will be
 on the order of head size,
 
-1393
+1392
 01:17:40,192 --> 01:17:42,393
 which in our case is 16.
 
-1394
+1393
 01:17:42,473 --> 01:17:45,394
 But if you multiply by 1 over
 head size square root,
 
-1395
+1394
 01:17:45,474 --> 01:17:47,255
 so this is square root,
 and this is 1 over,
 
-1396
+1395
 01:17:48,295 --> 01:17:50,636
 then the variance of wei will be 1.
 
-1397
+1396
 01:17:50,716 --> 01:17:51,697
 So it will be preserved.
 
-1398
+1397
 01:17:52,937 --> 01:17:54,438
 Now why is this important?
 
-1399
+1398
 01:17:54,518 --> 01:17:58,740
 You'll notice that wei here
 will feed into softmax.
 
-1400
+1399
 01:17:59,641 --> 01:18:02,202
 And so it's really important,
 especially at initialization,
 
-1401
+1400
 01:18:02,282 --> 01:18:04,603
 that wei be fairly diffuse.
 
-1402
+1401
 01:18:04,683 --> 01:18:05,824
 So in our case here,
 
-1403
+1402
 01:18:06,384 --> 01:18:11,566
 we sort of lucked out here
 and wei had fairly diffuse numbers here.
 
-1404
+1403
 01:18:11,646 --> 01:18:14,328
 So like this.
 
-1405
+1404
 01:18:14,408 --> 01:18:16,468
 Now the problem is that,
 because of softmax,
 
-1406
+1405
 01:18:16,548 --> 01:18:20,070
 if wei takes on very positive
 and very negative numbers inside it,
 
-1407
+1406
 01:18:20,150 --> 01:18:24,192
 softmax will actually converge
 towards one-hot vectors.
 
-1408
+1407
 01:18:24,272 --> 01:18:25,772
 And so I can illustrate that here.
 
-1409
+1408
 01:18:28,134 --> 01:18:30,855
 Say we are applying softmax
 to a tensor of values
 
-1410
+1409
 01:18:30,935 --> 01:18:32,355
 that are very close to 0,
 
-1411
+1410
 01:18:32,435 --> 01:18:34,656
 then we're going to get a diffuse thing
 out of softmax.
 
-1412
+1411
 01:18:35,537 --> 01:18:36,958
 But the moment I take the exact same thing
 
-1413
+1412
 01:18:37,038 --> 01:18:39,359
 and I start sharpening it
 and making it bigger
 
-1414
+1413
 01:18:39,439 --> 01:18:41,880
 by multiplying these numbers by 8,
 for example,
 
-1415
+1414
 01:18:41,960 --> 01:18:44,141
 you'll see that the softmax
 will start to sharpen.
 
-1416
+1415
 01:18:44,221 --> 01:18:46,661
 And in fact,
 it will sharpen towards the max.
 
-1417
+1416
 01:18:46,741 --> 01:18:49,622
 So it will sharpen towards whatever number
 here is the highest.
 
-1418
+1417
 01:18:50,202 --> 01:18:53,303
 And so basically, we don't want
 these values to be too extreme,
 
-1419
+1418
 01:18:53,383 --> 01:18:54,643
 especially at initialization.
 
-1420
+1419
 01:18:54,723 --> 01:18:56,864
 Otherwise, softmax will be way too peaky.
 
-1421
+1420
 01:18:56,944 --> 01:19:02,005
-And you're basically aggregating
-information from like a single node.
+And you're aggregating
+information from a single node.
 
-1422
+1421
 01:19:02,085 --> 01:19:04,625
 Every node just aggregates information
 from a single other node.
 
-1423
+1422
 01:19:04,705 --> 01:19:07,246
 That's not what we want,
 especially at initialization.
 
-1424
+1423
 01:19:07,326 --> 01:19:11,807
 And so the scaling is used just
 to control the variance at initialization.
 
-1425
+1424
 01:19:11,887 --> 01:19:13,367
 Okay, so having said all that,
 
-1426
+1425
 01:19:13,447 --> 01:19:16,948
 let's now take our self-attention
 knowledge and let's take it for a spin.
 
-1427
+1426
 01:19:18,128 --> 01:19:18,988
 So here in the code,
 
-1428
+1427
 01:19:19,068 --> 01:19:20,909
 I've created this Head module
 
-1429
+1428
 01:19:20,989 --> 01:19:23,369
 and implements a single head
 of self-attention.
 
-1430
+1429
 01:19:24,070 --> 01:19:25,670
 So you give it a head_size,
 
-1431
+1430
 01:19:25,750 --> 01:19:29,171
 and then here, it creates the key,
 query, and the value linear layers.
 
-1432
+1431
 01:19:29,251 --> 01:19:31,271
 Typically, people don't use biases
 in these.
 
-1433
+1432
 01:19:32,312 --> 01:19:33,612
 So those are the linear projections
 
-1434
+1433
 01:19:33,692 --> 01:19:35,592
 that we're going to apply
 to all of our nodes.
 
-1435
+1434
 01:19:36,313 --> 01:19:39,133
 Now here, I'm creating this tril variable.
 
-1436
+1435
 01:19:39,213 --> 01:19:41,154
 tril is not a parameter of the module.
 
-1437
+1436
 01:19:41,234 --> 01:19:43,414
 So in sort of PyTorch naming conventions,
 
-1438
+1437
 01:19:43,494 --> 01:19:45,855
 this is called a buffer.
 It's not a parameter.
 
-1439
+1438
 01:19:45,935 --> 01:19:46,935
 And you have to call it,
 
-1440
+1439
 01:19:47,015 --> 01:19:49,535
 you have to assign it to the module
 using a register_buffer.
 
-1441
+1440
 01:19:49,615 --> 01:19:53,656
 So that creates the tril,
 the lower triangular matrix.
 
-1442
+1441
 01:19:54,416 --> 01:19:56,777
 And when we're given the input x,
 this should look very familiar.
 
-1443
+1442
 01:19:56,857 --> 01:19:59,298
 Now, we calculate the keys, the queries,
 
-1444
+1443
 01:19:59,378 --> 01:20:02,118
 we calculate the attention scores
 inside wei.
 
-1445
+1444
 01:20:02,795 --> 01:20:03,718
 We normalize it.
 
-1446
+1445
 01:20:03,798 --> 01:20:05,559
 So we're using scaled attention here.
 
-1447
+1446
 01:20:06,219 --> 01:20:09,390
 Then we make sure that a future
 doesn't communicate with the past.
 
-1448
+1447
 01:20:09,470 --> 01:20:11,251
 So this makes it a decoder block.
 
-1449
+1448
 01:20:12,011 --> 01:20:15,052
 And then softmax,
 and then aggregate the value and output.
 
-1450
+1449
 01:20:16,472 --> 01:20:20,353
 Then here in the language model,
 I'm creating a head in the constructor
 
-1451
+1450
 01:20:20,433 --> 01:20:22,353
 and I'm calling it self-attention head.
 
-1452
+1451
 01:20:22,433 --> 01:20:26,954
 And the head_size, I'm going to keep
 as the same n_embd just for now.
 
-1453
+1452
 01:20:28,495 --> 01:20:32,855
 And then here, once we've encoded
 the information with the token embeddings
 
-1454
+1453
 01:20:32,935 --> 01:20:34,236
 and the position embeddings,
 
-1455
+1454
 01:20:34,316 --> 01:20:36,996
 we're simply going to feed it
 into the self-attention head.
 
-1456
+1455
 01:20:37,076 --> 01:20:38,977
 And then the output of that is going to go
 
-1457
+1456
 01:20:39,057 --> 01:20:44,358
 into the decoder language modeling head
 and create the logits.
 
-1458
+1457
 01:20:44,438 --> 01:20:46,298
 So this is sort of the simplest way
 
-1459
+1458
 01:20:46,378 --> 01:20:50,379
 to plug in a self-attentional component
 into our network right now.
 
-1460
+1459
 01:20:51,079 --> 01:20:52,660
 I had to make one more change,
 
-1461
+1460
 01:20:52,740 --> 01:20:56,001
 which is that here in the generate,
 
-1462
+1461
 01:20:56,541 --> 01:21:00,442
 we have to make sure that our idx
 that we feed into the model,
 
-1463
+1462
 01:21:00,942 --> 01:21:02,802
 because now we're using
 positional embeddings,
 
-1464
+1463
 01:21:02,882 --> 01:21:06,043
 we can never have more than block_size
 coming in,
 
-1465
+1464
 01:21:06,123 --> 01:21:08,764
 because if idx is more than block_size,
 
-1466
+1465
 01:21:08,844 --> 01:21:11,444
 then our position embedding table
 is going to run out of scope
 
-1467
+1466
 01:21:11,524 --> 01:21:13,705
 because it only has embeddings
 for up to block_size.
 
-1468
+1467
 01:21:14,365 --> 01:21:16,885
 And so therefore
 I added some code here to crop
 
-1469
+1468
 01:21:16,965 --> 01:21:20,006
 the context that we're going to feed
 into self
 
-1470
+1469
 01:21:21,646 --> 01:21:24,707
 so that we never pass in
 more than block_size elements.
 
-1471
+1470
 01:21:25,567 --> 01:21:27,928
 So those are the changes,
 and let's now train the network.
 
-1472
+1471
 01:21:28,008 --> 01:21:29,828
 Okay, so I also came up to the script here
 
-1473
+1472
 01:21:29,908 --> 01:21:31,488
 and I decreased the learning rate
 
-1474
+1473
 01:21:31,568 --> 01:21:35,449
 because the self-attention can't tolerate
 very, very high learning rates.
 
-1475
+1474
 01:21:35,529 --> 01:21:37,630
 And then I also increased
 number of iterations
 
-1476
+1475
 01:21:37,710 --> 01:21:39,191
 because the learning rate is lower.
 
-1477
+1476
 01:21:39,271 --> 01:21:40,131
 And then I trained it,
 
-1478
+1477
 01:21:40,211 --> 01:21:43,192
 and previously we were only able to get
 to up to 2.5,
 
-1479
+1478
 01:21:43,272 --> 01:21:45,272
 and now we are down to 2.4.
 
-1480
+1479
 01:21:45,352 --> 01:21:47,292
 So we definitely see
 a little bit of an improvement
 
-1481
+1480
 01:21:47,372 --> 01:21:49,233
 from 2.5 to 2.4 roughly,
 
-1482
+1481
 01:21:49,753 --> 01:21:51,873
 but the text is still not amazing.
 
-1483
+1482
 01:21:51,953 --> 01:21:56,314
 So clearly the self-attention head
 is doing some useful communication,
 
-1484
+1483
 01:21:56,394 --> 01:21:59,215
 but we still have a long way to go.
 
-1485
+1484
 01:21:59,295 --> 01:22:01,956
 Okay, so now we've implemented
 the scaled dot-product attention.
 
-1486
+1485
 01:22:02,036 --> 01:22:04,856
 Now next up in the
 "Attention Is All You Need" paper,
 
-1487
+1486
 01:22:04,936 --> 01:22:06,917
 there's something called
 multi-head attention.
 
-1488
+1487
 01:22:06,997 --> 01:22:08,737
 And what is multi-head attention?
 
-1489
+1488
 01:22:08,817 --> 01:22:11,738
 It's just applying multiple attentions
 in parallel
 
-1490
+1489
 01:22:11,818 --> 01:22:13,458
 and concatenating the results.
 
-1491
+1490
 01:22:13,958 --> 01:22:16,119
 So they have a little bit of diagram here.
 
-1492
+1491
 01:22:16,199 --> 01:22:17,739
 I don't know if this is super clear.
 
-1493
+1492
 01:22:18,259 --> 01:22:21,040
 It's really just
 multiple attentions in parallel.
 
-1494
+1493
 01:22:21,661 --> 01:22:24,262
 So let's implement that
 fairly straightforward.
 
-1495
+1494
 01:22:25,323 --> 01:22:27,163
 If we want a multi-head attention,
 
-1496
+1495
 01:22:27,243 --> 01:22:30,045
 then we want multiple heads
 of self-attention running in parallel.
 
-1497
+1496
 01:22:30,845 --> 01:22:35,007
 So in PyTorch, we can do this
 by simply creating multiple heads.
 
-1498
+1497
 01:22:36,167 --> 01:22:39,068
 So however many heads you want,
 
-1499
+1498
 01:22:39,148 --> 01:22:40,829
 and then what is the head_size of each.
 
-1500
+1499
 01:22:41,550 --> 01:22:45,411
 And then we run all of them
 in parallel into a list,
 
-1501
+1500
 01:22:45,491 --> 01:22:48,273
 and simply concatenate all of the outputs.
 
-1502
+1501
 01:22:48,353 --> 01:22:50,653
 And we're concatenating
 over the channel dimension.
 
-1503
+1502
 01:22:51,694 --> 01:22:53,235
 So the way this looks now is,
 
-1504
+1503
 01:22:53,315 --> 01:22:54,955
 we don't have just a single attention
 
-1505
+1504
 01:22:56,036 --> 01:22:58,757
 that has a head_size of 32.
 
-1506
+1505
 01:22:58,837 --> 01:23:01,598
 Because remember, n_embd is 32.
 
-1507
+1506
 01:23:01,678 --> 01:23:04,301
 Instead of having
 one communication channel,
 
-1508
+1507
 01:23:04,381 --> 01:23:08,042
 we now have 4 communication channels
 in parallel.
 
-1509
+1508
 01:23:08,122 --> 01:23:09,763
 And each one
 of these communication channels
 
-1510
+1509
 01:23:09,843 --> 01:23:14,405
 typically will be smaller
 correspondingly.
 
-1511
+1510
 01:23:14,485 --> 01:23:16,606
 So because we have
 4 communication channels,
 
-1512
+1511
 01:23:16,686 --> 01:23:19,047
 we want 8-dimensional self-attention.
 
-1513
+1512
 01:23:19,127 --> 01:23:20,788
 And so from each communication channel,
 
-1514
+1513
 01:23:20,868 --> 01:23:23,269
 we're getting together
 8-dimensional vectors.
 
-1515
+1514
 01:23:23,349 --> 01:23:24,569
 And then we have 4 of them.
 
-1516
+1515
 01:23:24,649 --> 01:23:26,810
 And that concatenates to give us 32,
 
-1517
+1516
 01:23:26,890 --> 01:23:28,351
 which is the original n_embd.
 
-1518
+1517
 01:23:29,071 --> 01:23:30,912
 And so this is kind of similar to,
 
-1519
+1518
 01:23:30,992 --> 01:23:32,132
 if you're familiar with convolutions,
 
-1520
+1519
 01:23:32,212 --> 01:23:34,293
 this is kind of like a group convolution.
 
-1521
+1520
 01:23:34,373 --> 01:23:37,194
 Because basically,
 instead of having one large convolution,
 
-1522
+1521
 01:23:37,274 --> 01:23:38,915
 we do convolution in groups.
 
-1523
+1522
 01:23:38,995 --> 01:23:41,676
 And that's multi-head self-attention.
 
-1524
+1523
 01:23:42,477 --> 01:23:44,698
 And so then here, we just use
 
-1525
+1524
 01:23:44,778 --> 01:23:46,958
 sa_heads, self-attention heads instead.
 
-1526
+1525
 01:23:47,739 --> 01:23:48,993
 Now, I actually ran it.
 
-1527
+1526
 01:23:50,083 --> 01:23:51,101
 And scrolling down,
 
-1528
+1527
 01:23:52,242 --> 01:23:53,122
 I ran the same thing.
 
-1529
+1528
 01:23:53,202 --> 01:23:56,624
 And then we now get this down
 to 2.28, roughly.
 
-1530
+1529
 01:23:56,704 --> 01:23:58,265
 And the output is still,
 
-1531
+1530
 01:23:58,345 --> 01:23:59,845
 the generation is still not amazing.
 
-1532
+1531
 01:23:59,925 --> 01:24:01,706
 But clearly,
 the validation loss is improving
 
-1533
+1532
 01:24:01,786 --> 01:24:03,987
 because we were at 2.4 just now.
 
-1534
+1533
 01:24:04,807 --> 01:24:07,128
 And so it helps to have
 multiple communication channels,
 
-1535
+1534
 01:24:07,208 --> 01:24:08,209
 because obviously,
 
-1536
+1535
 01:24:08,289 --> 01:24:10,630
 these tokens have a lot to talk about.
 
-1537
+1536
 01:24:10,710 --> 01:24:12,591
 They want to find the consonants,
 the vowels,
 
-1538
+1537
 01:24:12,671 --> 01:24:15,352
 they want to find the vowels
 just from certain positions,
 
-1539
+1538
 01:24:15,432 --> 01:24:18,293
 they want to find
 any kinds of different things.
 
-1540
+1539
 01:24:18,373 --> 01:24:21,474
 And so it helps to create multiple
 independent channels of communication,
 
-1541
+1540
 01:24:21,554 --> 01:24:23,675
 gather lots of different types of data,
 
-1542
+1541
 01:24:23,755 --> 01:24:25,976
 and then decode the output.
 
-1543
+1542
 01:24:26,056 --> 01:24:27,777
 Now, going back to the paper for a second,
 
-1544
+1543
 01:24:27,857 --> 01:24:29,858
 of course, I didn't explain this figure
 in full detail.
 
-1545
+1544
 01:24:29,938 --> 01:24:31,839
 But we are starting to see some components
 
-1546
+1545
 01:24:31,919 --> 01:24:33,199
 of what we've already implemented.
 
-1547
+1546
 01:24:33,279 --> 01:24:36,351
 We have the positional encodings,
 the token encodings that add,
 
-1548
+1547
 01:24:36,431 --> 01:24:39,752
 we have the masked multi-head attention
 implemented.
 
-1549
+1548
 01:24:39,832 --> 01:24:42,012
 Now, here's another multi-head attention,
 
-1550
+1549
 01:24:42,092 --> 01:24:44,293
 which is a cross-attention to an encoder,
 
-1551
+1550
 01:24:44,373 --> 01:24:47,013
 which we're not going to implement
 in this case.
 
-1552
+1551
 01:24:47,093 --> 01:24:48,434
 I'm going to come back to that later.
 
-1553
+1552
 01:24:49,334 --> 01:24:51,975
 But I want you to notice
 that there's a feed-forward part here,
 
-1554
+1553
 01:24:52,055 --> 01:24:55,315
 and then this is grouped into a block
 that gets repeated again and again.
 
-1555
+1554
 01:24:55,815 --> 01:24:57,036
 Now, the feed-forward part here
 
-1556
+1555
 01:24:57,116 --> 01:24:59,316
 is just a simple multi-layer perceptron.
 
-1557
+1556
 01:25:01,677 --> 01:25:05,657
 So the multi-head—so here position-wise
 feed-forward networks
 
-1558
+1557
 01:25:05,737 --> 01:25:07,358
 is just a simple little MLP.
 
-1559
+1558
 01:25:08,058 --> 01:25:10,319
 So I want to start basically
 in a similar fashion,
 
-1560
+1559
 01:25:10,399 --> 01:25:13,159
 also adding computation into the network.
 
-1561
+1560
 01:25:13,239 --> 01:25:15,900
 And this computation
 is on a per-node level.
 
-1562
+1561
 01:25:15,980 --> 01:25:18,441
 So I've already implemented it,
 
-1563
+1562
 01:25:18,521 --> 01:25:20,781
 and you can see the diff highlighted
 on the left here
 
-1564
+1563
 01:25:20,861 --> 01:25:22,282
 when I've added or changed things.
 
-1565
+1564
 01:25:22,882 --> 01:25:25,622
 Now, before we had
 the multi-head self-attention
 
-1566
+1565
 01:25:25,702 --> 01:25:27,243
 that did the communication,
 
-1567
+1566
 01:25:27,323 --> 01:25:30,504
 but we went way too fast
 to calculate the logits.
 
-1568
+1567
 01:25:30,584 --> 01:25:32,364
 So the tokens looked at each other,
 
-1569
+1568
 01:25:32,444 --> 01:25:35,805
 but didn't really have a lot of time
 to think on what they found
 
-1570
+1569
 01:25:35,885 --> 01:25:36,785
 from the other tokens.
 
-1571
+1570
 01:25:37,505 --> 01:25:42,246
 And so what I've implemented here
 is a little feedforward single layer.
 
-1572
+1571
 01:25:42,326 --> 01:25:46,007
 And this little layer is just a linear
 followed by a ReLU non-linearity.
 
-1573
+1572
 01:25:46,087 --> 01:25:49,547
 And that's it.
 So it's just a little layer.
 
-1574
+1573
 01:25:50,088 --> 01:25:54,188
 And then I call it
 FeedForward(n_embd).
 
-1575
+1574
 01:25:54,929 --> 01:25:56,809
 And then this feedforward
 is just called sequentially
 
-1576
+1575
 01:25:56,889 --> 01:25:58,789
 right after the self-attention.
 
-1577
+1576
 01:25:58,869 --> 01:26:01,831
 So we self-attend,
 then we feedforward.
 
-1578
+1577
 01:26:01,911 --> 01:26:03,532
 And you'll notice
 that the feedforward here,
 
-1579
+1578
 01:26:03,612 --> 01:26:06,373
 when it's applying linear,
 this is on a per-token level.
 
-1580
+1579
 01:26:06,453 --> 01:26:08,534
 All the tokens do this independently.
 
-1581
+1580
 01:26:08,614 --> 01:26:11,275
 So the self-attention
 is the communication.
 
-1582
+1581
 01:26:11,355 --> 01:26:13,036
 And then once they've gathered
 all the data,
 
-1583
+1582
 01:26:13,116 --> 01:26:15,357
 now they need to think
 on that data individually.
 
-1584
+1583
 01:26:16,077 --> 01:26:17,958
 And so that's what feedforward is doing.
 
-1585
+1584
 01:26:18,038 --> 01:26:19,679
 And that's why I've added it here.
 
-1586
+1585
 01:26:20,219 --> 01:26:22,440
 Now, when I train this,
 the validation loss actually
 
-1587
+1586
 01:26:22,520 --> 01:26:27,602
 continues to go down now to 2.24,
 which is down from 2.28.
 
-1588
+1587
 01:26:27,682 --> 01:26:31,384
 The output still look kind of terrible,
 but at least we've improved the situation.
 
-1589
+1588
 01:26:32,024 --> 01:26:38,007
 And so as a preview, we're going to now
 start to intersperse the communication
 
-1590
+1589
 01:26:38,087 --> 01:26:39,567
 with the computation.
 
-1591
+1590
 01:26:39,647 --> 01:26:42,068
 And that's also
 what the Transformer does,
 
-1592
+1591
 01:26:42,148 --> 01:26:45,341
 when it has blocks that communicate
 and then compute,
 
-1593
+1592
 01:26:45,421 --> 01:26:47,582
 and it groups them and replicates them.
 
-1594
+1593
 01:26:48,662 --> 01:26:50,783
 Okay, so let me show you
 what we'd like to do.
 
-1595
+1594
 01:26:51,284 --> 01:26:53,525
 We'd like to do something like this,
 we have a block.
 
-1596
+1595
 01:26:53,605 --> 01:26:55,966
 And this block is basically
 this part here,
 
-1597
+1596
 01:26:56,046 --> 01:26:57,486
 except for the cross-attention.
 
-1598
+1597
 01:26:58,587 --> 01:27:02,168
 Now, the block basically intersperses
 communication and then computation.
 
-1599
+1598
 01:27:03,349 --> 01:27:06,350
 The communication is done
 using multi-head self-attention.
 
-1600
+1599
 01:27:06,430 --> 01:27:09,472
 And then the computation is done
 using a feedforward network
 
-1601
+1600
 01:27:09,552 --> 01:27:11,012
 on all the tokens independently.
 
-1602
+1601
 01:27:12,473 --> 01:27:17,595
 Now, what I've added here also is
 you'll notice this takes
 
-1603
+1602
 01:27:17,675 --> 01:27:19,556
 the number of embeddings
 in the embedding dimension
 
-1604
+1603
 01:27:19,636 --> 01:27:21,057
 and the number of heads
 that we would like,
 
-1605
+1604
 01:27:21,137 --> 01:27:23,938
 which is kind of like group size
 in group convolution.
 
-1606
+1605
 01:27:24,018 --> 01:27:26,563
 And I'm saying that the number of heads
 we'd like is 4.
 
-1607
+1606
 01:27:26,804 --> 01:27:30,741
 And so because this is 32,
 we calculate that because this is 32,
 
-1608
+1607
 01:27:30,821 --> 01:27:33,982
 the number of heads should be 4.
 
-1609
+1608
 01:27:34,062 --> 01:27:36,962
 The head size should be 8,
 so that everything sort of works out
 
-1610
+1609
 01:27:37,042 --> 01:27:37,803
 channel-wise.
 
-1611
+1610
 01:27:38,903 --> 01:27:43,624
 So this is how the Transformer
 structures sort of the sizes, typically.
 
-1612
+1611
 01:27:44,244 --> 01:27:46,565
 So the head size will become 8,
 and then this is how we want to
 
-1613
+1612
 01:27:46,645 --> 01:27:47,685
 intersperse them.
 
-1614
+1613
 01:27:47,765 --> 01:27:50,045
 And then here,
 I'm trying to create blocks,
 
-1615
+1614
 01:27:50,125 --> 01:27:53,526
 which is just a sequential application
 of block, block, block,
 
-1616
+1615
 01:27:53,606 --> 01:27:55,907
 so that we're interspersing
 communication feedforward
 
-1617
+1616
 01:27:55,987 --> 01:27:56,887
 many, many times.
 
-1618
+1617
 01:27:56,967 --> 01:27:58,887
 And then finally, we decode.
 
-1619
+1618
 01:27:59,427 --> 01:28:02,348
 Now, I actually tried to run this,
 and the problem is
 
-1620
+1619
 01:28:02,428 --> 01:28:06,689
 this doesn't actually give a very good
 answer, a very good result.
 
-1621
+1620
 01:28:06,769 --> 01:28:09,149
 And the reason for that is
 we're starting to actually get
 
-1622
+1621
 01:28:09,229 --> 01:28:10,930
 like a pretty deep neural net.
 
-1623
+1622
 01:28:11,010 --> 01:28:13,691
 And deep neural nets suffer
 from optimization issues,
 
-1624
+1623
 01:28:13,771 --> 01:28:16,592
 and I think that's what we're kind of
 like slightly starting to run into.
 
-1625
+1624
 01:28:16,672 --> 01:28:18,912
 So we need one more idea
 that we can borrow
 
-1626
+1625
 01:28:18,992 --> 01:28:22,773
 from the Transformer paper
 to resolve those difficulties.
 
-1627
+1626
 01:28:22,853 --> 01:28:25,654
 Now, there are two optimizations
 that dramatically help
 
-1628
+1627
 01:28:25,734 --> 01:28:28,974
 with the depth of these networks
 and make sure that the networks
 
-1629
+1628
 01:28:29,054 --> 01:28:30,115
 remain optimizable.
 
-1630
+1629
 01:28:30,195 --> 01:28:31,795
 Let's talk about the first one.
 
-1631
+1630
 01:28:31,875 --> 01:28:34,575
 The first one in this diagram is
 you see this arrow here,
 
-1632
+1631
 01:28:35,316 --> 01:28:37,556
 and then this arrow and this arrow.
 
-1633
+1632
 01:28:37,636 --> 01:28:40,877
 Those are skip connections,
 or sometimes called residual connections.
 
-1634
+1633
 01:28:41,457 --> 01:28:44,178
 They come from this paper,
 Deep Residual Learning
 
-1635
+1634
 01:28:44,258 --> 01:28:49,219
 for Image Recognition from about 2015,
 that introduced the concept.
 
-1636
+1635
 01:28:49,919 --> 01:28:54,321
 Now, these are basically what it means is
 you transform the data,
 
-1637
+1636
 01:28:54,401 --> 01:28:56,901
 but then you have a skip connection
 with addition
 
-1638
+1637
 01:28:57,421 --> 01:28:59,222
 from the previous features.
 
-1639
+1638
 01:28:59,302 --> 01:29:04,123
 Now, the way I like to visualize it,
 that I prefer, is the following.
 
-1640
+1639
 01:29:04,203 --> 01:29:07,403
 Here, the computation happens
 from the top to bottom.
 
-1641
+1640
 01:29:07,483 --> 01:29:10,484
 And basically,
 you have this residual pathway.
 
-1642
+1641
 01:29:11,004 --> 01:29:13,465
 And you are free to fork off
 from the residual pathway,
 
-1643
+1642
 01:29:13,545 --> 01:29:15,685
 perform some computation,
 and then project back
 
-1644
+1643
 01:29:15,765 --> 01:29:17,826
 to the residual pathway via addition.
 
-1645
+1644
 01:29:18,486 --> 01:29:22,547
 And so you go from the inputs
 to the targets
 
-1646
+1645
 01:29:22,627 --> 01:29:24,627
 only via plus and plus and plus.
 
-1647
+1646
 01:29:25,447 --> 01:29:27,708
 And the reason this is useful is because
 during backpropagation,
 
-1648
+1647
 01:29:27,788 --> 01:29:30,948
 remember from our micrograd video earlier,
 
-1649
+1648
 01:29:31,028 --> 01:29:34,749
 addition distributes gradients equally
 to both of its branches
 
-1650
+1649
 01:29:35,529 --> 01:29:36,951
 that fed us the input.
 
-1651
+1650
 01:29:37,031 --> 01:29:41,233
 And so the supervision
 or the gradients from the loss
 
-1652
+1651
 01:29:41,313 --> 01:29:46,655
 basically hop through every addition node
 all the way to the input,
 
-1653
+1652
 01:29:46,735 --> 01:29:50,036
 and then also fork off
 into the residual blocks.
 
-1654
+1653
 01:29:51,257 --> 01:29:53,378
 But basically, you have
 this gradient superhighway
 
-1655
+1654
 01:29:53,458 --> 01:29:57,680
 that goes directly from the supervision
 all the way to the input, unimpeded.
 
-1656
+1655
 01:29:58,180 --> 01:30:01,101
 And then these residual blocks
 are usually initialized in the beginning,
 
-1657
+1656
 01:30:01,181 --> 01:30:04,403
 so they contribute very, very little,
 if anything, to the residual pathway.
 
-1658
+1657
 01:30:04,963 --> 01:30:06,564
 They are initialized that way.
 
-1659
+1658
 01:30:06,644 --> 01:30:09,885
 So in the beginning,
 they are almost kind of like not there.
 
-1660
+1659
 01:30:09,965 --> 01:30:13,927
 But then during the optimization,
 they come online over time,
 
-1661
+1660
 01:30:14,007 --> 01:30:16,168
 and they start to contribute.
 
-1662
+1661
 01:30:16,248 --> 01:30:18,790
 But at least at the initialization,
 you can go from directly supervision
 
-1663
+1662
 01:30:18,870 --> 01:30:22,711
 to the input gradient is unimpeded
 and just flows.
 
-1664
+1663
 01:30:22,791 --> 01:30:25,592
 And then the blocks over time kick in.
 
-1665
+1664
 01:30:25,672 --> 01:30:28,512
 And so that dramatically helps
 with the optimization.
 
-1666
+1665
 01:30:28,592 --> 01:30:29,692
 So let's implement this.
 
-1667
+1666
 01:30:29,772 --> 01:30:32,953
 So coming back to our block here,
 basically, what we want to do is
 
-1668
+1667
 01:30:33,453 --> 01:30:37,334
 we want to do x equals x plus
 self-attention
 
-1669
+1668
 01:30:37,414 --> 01:30:39,634
 and x equals x plus self.feed_forward.
 
-1670
+1669
 01:30:40,675 --> 01:30:45,636
 So this is x, and then we fork off
 and do some communication and come back.
 
-1671
+1670
 01:30:45,716 --> 01:30:48,156
 And we fork off and we do some computation
 and come back.
 
-1672
+1671
 01:30:48,916 --> 01:30:50,717
 So those are residual connections.
 
-1673
+1672
 01:30:50,797 --> 01:30:55,118
 And then swinging back up here,
 we also have to introduce this projection.
 
-1674
+1673
 01:30:55,938 --> 01:30:57,098
 So nn.Linear.
 
-1675
+1674
 01:30:58,519 --> 01:31:02,979
 And this is going to be from
 after we concatenate this,
 
-1676
+1675
 01:31:03,059 --> 01:31:04,821
 this is the size n_embd.
 
-1677
+1676
 01:31:04,901 --> 01:31:07,262
 So this is the output
 of the self-attention itself.
 
-1678
+1677
 01:31:07,842 --> 01:31:13,165
 But then we actually want to apply
 the projection. And that's the result.
 
-1679
+1678
 01:31:14,305 --> 01:31:15,946
 So the projection is just
 a linear transformation
 
-1680
+1679
 01:31:16,026 --> 01:31:17,307
 of the outcome of this layer.
 
-1681
+1680
 01:31:18,847 --> 01:31:21,248
 So that's the projection back
 into the residual pathway.
 
-1682
+1681
 01:31:21,849 --> 01:31:24,930
 And then here in the feedforward,
 it's going to be the same thing.
 
-1683
+1682
 01:31:25,010 --> 01:31:27,511
 I could have a self-attention
 here as well.
 
-1684
+1683
 01:31:27,591 --> 01:31:29,012
 But let me just simplify it.
 
-1685
+1684
 01:31:29,652 --> 01:31:34,194
 And let me couple it
 inside the same sequential container.
 
-1686
+1685
 01:31:34,755 --> 01:31:37,996
 And so this is the projection layer
 going back into the residual pathway.
 
-1687
+1686
 01:31:39,217 --> 01:31:42,578
 And so that's, well, that's it.
 
-1688
+1687
 01:31:42,658 --> 01:31:43,739
 So now we can train this.
 
-1689
+1688
 01:31:43,819 --> 01:31:45,840
 So I implemented one more small change.
 
-1690
+1689
 01:31:45,920 --> 01:31:50,101
 When you look into the paper again,
 you see that the dimensionality
 
-1691
+1690
 01:31:50,181 --> 01:31:52,622
 of input and output is 512 for them.
 
-1692
+1691
 01:31:52,702 --> 01:31:55,122
 And they're saying that the inner layer
 here in the feedforward
 
-1693
+1692
 01:31:55,202 --> 01:31:57,163
 has dimensionality of 2048.
 
-1694
+1693
 01:31:57,243 --> 01:31:58,663
 So there's a multiplier of four.
 
-1695
+1694
 01:31:59,303 --> 01:32:03,724
 And so the inner layer of the feedforward
 network should be multiplied by four
 
-1696
+1695
 01:32:03,804 --> 01:32:05,024
 in terms of channel sizes.
 
-1697
+1696
 01:32:05,104 --> 01:32:09,505
 So I came here and I multiplied
 4 * n_embd here for the feedforward
 
-1698
+1697
 01:32:09,585 --> 01:32:12,726
 and then from 4 * n_embd
 coming back down to n_embd
 
-1699
+1698
 01:32:12,806 --> 01:32:15,207
 when we go back to the projection.
 
-1700
+1699
 01:32:15,287 --> 01:32:16,807
 So adding a bit of computation here
 
-1701
+1700
 01:32:16,887 --> 01:32:20,808
 and growing that layer that is in
 the residual block on the side
 
-1702
+1701
 01:32:20,888 --> 01:32:22,048
 of the residual pathway.
 
-1703
+1702
 01:32:23,048 --> 01:32:25,309
 And then I trained this
 and we actually get down all the way
 
-1704
+1703
 01:32:25,389 --> 01:32:28,089
 to 2.08 validation loss.
 
-1705
+1704
 01:32:28,196 --> 01:32:30,481
 And we also see that the network
 is starting to get big enough
 
-1706
+1705
 01:32:30,606 --> 01:32:32,992
 that our train loss is getting ahead
 of validation loss.
 
-1707
+1706
 01:32:33,072 --> 01:32:35,193
 So we start to see
 like a little bit of overfitting.
 
-1708
+1707
 01:32:36,113 --> 01:32:41,536
 And our generations here
 are still not amazing.
 
-1709
+1708
 01:32:41,616 --> 01:32:45,798
 But at least you see that we can see
 like is here, this now, grief, sink.
 
-1710
+1709
 01:32:46,478 --> 01:32:48,779
 Like this starts to almost
 look like English.
 
-1711
+1710
 01:32:48,859 --> 01:32:51,520
 So yeah,
 we're starting to really get there.
 
-1712
+1711
 01:32:51,600 --> 01:32:53,761
 Okay, and the second innovation
 that is very helpful
 
-1713
+1712
 01:32:53,841 --> 01:32:56,743
 for optimizing very deep neural networks
 is right here.
 
-1714
+1713
 01:32:56,823 --> 01:32:59,144
 So we have this addition now
 that's the residual part.
 
-1715
+1714
 01:32:59,224 --> 01:33:01,785
 But this norm is referring to
 something called LayerNorm.
 
-1716
+1715
 01:33:02,425 --> 01:33:04,346
 So LayerNorm is implemented in PyTorch.
 
-1717
+1716
 01:33:04,426 --> 01:33:07,408
 It's a paper that came out
 a while back here.
 
-1718
+1717
 01:33:10,169 --> 01:33:12,326
 And LayerNorm is very, very similar
 to BatchNorm.
 
-1719
+1718
 01:33:12,687 --> 01:33:16,723
 So remember back to our makemore series
 part three, we implemented
 
-1720
+1719
 01:33:16,803 --> 01:33:17,783
 batch normalization.
 
-1721
+1720
 01:33:18,603 --> 01:33:21,305
 And batch normalization basically
 just made sure
 
-1722
+1721
 01:33:21,385 --> 01:33:25,706
 that across the batch dimension,
 any individual neuron
 
-1723
+1722
 01:33:25,786 --> 01:33:30,128
 had unit Gaussian distribution.
 
-1724
+1723
 01:33:30,208 --> 01:33:32,970
 So it was zero mean
 and unit standard deviation,
 
-1725
+1724
 01:33:33,050 --> 01:33:34,950
 one standard deviation output.
 
-1726
+1725
 01:33:35,791 --> 01:33:38,612
 So what I did here is I'm copy-pasting
 the BatchNorm1d
 
-1727
+1726
 01:33:38,692 --> 01:33:40,293
 that we developed in our makemore series.
 
-1728
+1727
 01:33:40,893 --> 01:33:44,635
 And see here, we can initialize,
 for example, this module,
 
-1729
+1728
 01:33:44,715 --> 01:33:48,036
 and we can have a batch of 32
 100-dimensional vectors
 
-1730
+1729
 01:33:48,116 --> 01:33:49,477
 feeding through the BatchNorm layer.
 
-1731
+1730
 01:33:50,237 --> 01:33:56,421
 So what this does is it guarantees that
 when we look at just the zeroth column,
 
-1732
+1731
 01:33:56,501 --> 01:33:59,681
 it's a zero mean, one standard deviation.
 
-1733
+1732
 01:33:59,761 --> 01:34:03,102
 So it's normalizing every single column
 of this input.
 
-1734
+1733
 01:34:03,922 --> 01:34:07,403
 Now the rows are not going to be
 normalized by default,
 
-1735
+1734
 01:34:07,483 --> 01:34:09,143
 because we're just normalizing columns.
 
-1736
+1735
 01:34:09,704 --> 01:34:13,164
 So let's now implement LayerNorm.
 It's very complicated.
 
-1737
+1736
 01:34:13,244 --> 01:34:17,265
 Look, we come here,
 we change this from zero to one.
 
-1738
+1737
 01:34:17,825 --> 01:34:21,066
 So we don't normalize the columns,
 we normalize the rows.
 
-1739
+1738
 01:34:21,746 --> 01:34:23,787
 And now we've implemented LayerNorm.
 
-1740
+1739
 01:34:25,007 --> 01:34:28,184
 So now the columns are not going to be
 normalized,
 
-1741
+1740
 01:34:29,840 --> 01:34:32,191
 but the rows are
 going to be normalized.
 
-1742
+1741
 01:34:32,319 --> 01:34:34,969
 For every individual example,
 its 100-dimensional vector
 
-1743
+1742
 01:34:35,049 --> 01:34:36,381
 is normalized in this way.
 
-1744
+1743
 01:34:37,163 --> 01:34:41,103
 And because our computation now
 does not span across examples,
 
-1745
+1744
 01:34:41,183 --> 01:34:44,284
 we can delete all of this buffers stuff,
 
-1746
+1745
 01:34:44,804 --> 01:34:49,226
 because we can always apply this operation
 and don't need to maintain
 
-1747
+1746
 01:34:49,306 --> 01:34:50,567
 any running buffers.
 
-1748
+1747
 01:34:50,647 --> 01:34:52,308
 So we don't need the buffers.
 
-1749
+1748
 01:34:55,126 --> 01:34:57,550
 There's no distinction
 between training and test time.
 
-1750
+1749
 01:34:59,431 --> 01:35:01,632
 And we don't need these running buffers.
 
-1751
+1750
 01:35:01,712 --> 01:35:03,533
 We do keep gamma and beta.
 
-1752
+1751
 01:35:03,613 --> 01:35:06,594
 We don't need the momentum.
 We don't care if it's training or not.
 
-1753
+1752
 01:35:07,334 --> 01:35:09,495
 And this is now a LayerNorm.
 
-1754
+1753
 01:35:10,716 --> 01:35:13,957
 And it normalizes the rows
 instead of the columns.
 
-1755
+1754
 01:35:14,037 --> 01:35:18,459
 And this here is identical
 to basically this here.
 
-1756
+1755
 01:35:19,381 --> 01:35:22,382
 So let's now implement LayerNorm
 in our Transformer.
 
-1757
+1756
 01:35:22,462 --> 01:35:25,264
 Before I incorporate the LayerNorm,
 I just wanted to note that,
 
-1758
+1757
 01:35:25,344 --> 01:35:28,065
 as I said, very few details
 about the Transformer have changed
 
-1759
+1758
 01:35:28,145 --> 01:35:29,025
 in the last five years.
 
-1760
+1759
 01:35:29,105 --> 01:35:32,447
 But this is actually something that
 slightly departs from the original paper.
 
-1761
+1760
 01:35:32,527 --> 01:35:36,468
 You see that the add and norm
 is applied after the transformation.
 
-1762
+1761
 01:35:37,369 --> 01:35:42,911
 But now it is a bit more basically common
 to apply the LayerNorm
 
-1763
+1762
 01:35:42,991 --> 01:35:44,412
 before the transformation.
 
-1764
+1763
 01:35:44,492 --> 01:35:46,272
 So there's a reshuffling
 of the layer norms.
 
-1765
+1764
 01:35:46,913 --> 01:35:48,873
 So this is called
 the pre-norm formulation.
 
-1766
+1765
 01:35:48,953 --> 01:35:50,634
 And that's the one
 that we're going to implement as well.
 
-1767
+1766
 01:35:50,714 --> 01:35:52,535
 So slight deviation
 from the original paper.
 
-1768
+1767
 01:35:53,255 --> 01:35:54,876
 Basically, we need two new layer norms.
 
-1769
+1768
 01:35:54,956 --> 01:35:58,437
 LayerNorm 1 is nn.LayerNorm,
 
-1770
+1769
 01:35:58,958 --> 01:36:01,899
 and we tell it how many,
 what is the embedding dimension.
 
-1771
+1770
 01:36:02,739 --> 01:36:04,317
 And we need the second LayerNorm.
 
-1772
+1771
 01:36:05,177 --> 01:36:08,622
 And then here, the layer norms
 are applied immediately on x.
 
-1773
+1772
 01:36:09,363 --> 01:36:15,265
 So self.ln1 applied on x,
 and self.ln2 applied on x
 
-1774
+1773
 01:36:15,345 --> 01:36:17,666
 before it goes into self-attention
 and feedforward.
 
-1775
+1774
 01:36:18,967 --> 01:36:23,049
 And the size of the LayerNorm here
 is n_embd, so 32.
 
-1776
+1775
 01:36:23,129 --> 01:36:25,930
 So when the LayerNorm is
 normalizing our features,
 
-1777
+1776
 01:36:26,450 --> 01:36:31,232
 the normalization here happens.
 
-1778
+1777
 01:36:31,312 --> 01:36:34,033
 The mean and the variance
 are taken over 32 numbers.
 
-1779
+1778
 01:36:34,113 --> 01:36:38,235
 So the batch and the time
 act as batch dimensions, both of them.
 
-1780
+1779
 01:36:38,315 --> 01:36:41,977
 So this is kind of like
 a per-token transformation
 
-1781
+1780
 01:36:42,057 --> 01:36:45,598
 that just normalizes the features
 and makes them unit mean,
 
-1782
+1781
 01:36:46,438 --> 01:36:48,659
 unit Gaussian at initialization.
 
-1783
+1782
 01:36:49,341 --> 01:36:53,263
 But of course, because these layer norms
 inside it have these gamma and beta
 
-1784
+1783
 01:36:53,343 --> 01:36:54,443
 trainable parameters,
 
-1785
+1784
 01:36:55,323 --> 01:36:58,905
 the LayerNorm will eventually
 create outputs
 
-1786
+1785
 01:36:58,985 --> 01:37:00,666
 that might not be unit Gaussian.
 
-1787
+1786
 01:37:00,746 --> 01:37:02,607
 But the optimization will determine that.
 
-1788
+1787
 01:37:03,407 --> 01:37:07,809
 So for now, this is incorporating
 the layer norms. And let's train them up.
 
-1789
+1788
 01:37:08,472 --> 01:37:09,610
 So I'll let it run.
 
-1790
+1789
 01:37:09,690 --> 01:37:14,172
 And we see that we get down to 2.06,
 which is better than the previous 2.08.
 
-1791
+1790
 01:37:14,252 --> 01:37:16,573
 So a slight improvement
 by adding the layer norms.
 
-1792
+1791
 01:37:16,653 --> 01:37:20,494
 And I'd expect that they help even more
 if we had bigger and deeper network.
 
-1793
+1792
 01:37:21,075 --> 01:37:24,916
 One more thing I forgot to add is that
 there should be a LayerNorm here also,
 
-1794
+1793
 01:37:24,996 --> 01:37:30,499
 typically, at the end of the Transformer
 and right before the final linear layer
 
-1795
+1794
 01:37:30,579 --> 01:37:32,610
 that decodes into vocabulary.
 
-1796
+1795
 01:37:32,690 --> 01:37:34,071
 So I added that as well.
 
-1797
+1796
 01:37:34,751 --> 01:37:37,432
 So at this stage, we actually have
 a pretty complete Transformer,
 
-1798
+1797
 01:37:37,512 --> 01:37:39,092
 according to the original paper.
 
-1799
+1798
 01:37:39,172 --> 01:37:43,193
 And it's a decoder-only Transformer.
 I'll talk about that in a second.
 
-1800
+1799
 01:37:43,273 --> 01:37:45,753
 But at this stage,
 the major pieces are in place.
 
-1801
+1800
 01:37:45,833 --> 01:37:48,734
 So we can try to scale this up
 and see how well we can push this number.
 
-1802
+1801
 01:37:49,254 --> 01:37:50,795
 Now, in order to scale out the model,
 
-1803
+1802
 01:37:50,875 --> 01:37:52,895
 I had to perform
 some cosmetic changes here
 
-1804
+1803
 01:37:52,975 --> 01:37:54,496
 to make it nicer.
 
-1805
+1804
 01:37:54,576 --> 01:37:56,716
 So I introduced this variable
 called n_layer,
 
-1806
+1805
 01:37:56,796 --> 01:38:00,637
 which just specifies how many layers
 of the blocks we're going to have.
 
-1807
+1806
 01:38:01,137 --> 01:38:02,197
 I create a bunch of blocks.
 
-1808
+1807
 01:38:02,277 --> 01:38:04,498
 And we have a new variable
 number of heads as well.
 
-1809
+1808
 01:38:05,478 --> 01:38:09,039
 I pulled out the LayerNorm here.
 And so this is identical.
 
-1810
+1809
 01:38:09,119 --> 01:38:13,070
 Now, one thing that I did briefly change
 is I added dropout.
 
-1811
+1810
 01:38:13,150 --> 01:38:18,311
 So dropout is something that you can add
 right before the residual connection back,
 
-1812
+1811
 01:38:18,852 --> 01:38:21,072
 right before the connection back
 into the residual pathway.
 
-1813
+1812
 01:38:21,632 --> 01:38:24,193
 So we can drop out that
 as the last layer here.
 
-1814
+1813
 01:38:24,733 --> 01:38:28,754
 We can drop out here at the end
 of the multi-head attention as well.
 
-1815
+1814
 01:38:29,374 --> 01:38:32,755
 And we can also drop out here
 when we calculate
 
-1816
+1815
 01:38:32,835 --> 01:38:35,355
 the basically affinities.
 
-1817
+1816
 01:38:35,435 --> 01:38:38,076
 And after the softmax,
 we can drop out some of those.
 
-1818
+1817
 01:38:38,156 --> 01:38:41,356
 So we can randomly prevent
 some of the nodes from communicating.
 
-1819
+1818
 01:38:42,037 --> 01:38:46,837
 And so dropout comes from this paper
 from 2014 or so.
 
-1820
+1819
 01:38:47,498 --> 01:38:50,618
 And basically it takes your neural net
 
-1821
+1820
 01:38:51,679 --> 01:38:54,099
 and it randomly
 every forward-backward pass
 
-1822
+1821
 01:38:54,179 --> 01:38:57,220
 shuts off some subset of neurons.
 
-1823
+1822
 01:38:57,831 --> 01:39:02,071
 So randomly drops them to zero
 and trains without them.
 
-1824
+1823
 01:39:02,151 --> 01:39:05,292
 And what this does effectively is
 because the mask
 
-1825
+1824
 01:39:05,372 --> 01:39:07,273
 of what's being dropped out
 has changed every single
 
-1826
+1825
 01:39:07,353 --> 01:39:08,413
 forward-backward pass,
 
-1827
+1826
 01:39:08,493 --> 01:39:13,014
 it ends up kind of training
 an ensemble of subnetworks.
 
-1828
+1827
 01:39:13,094 --> 01:39:15,094
 And then at test time,
 everything is fully enabled
 
-1829
+1828
 01:39:15,174 --> 01:39:18,935
 and kind of all of those subnetworks
 are merged into a single ensemble,
 
-1830
+1829
 01:39:19,015 --> 01:39:20,355
 if you want to think about it that way.
 
-1831
+1830
 01:39:20,876 --> 01:39:23,196
 So I would read the paper
 to get the full detail.
 
-1832
+1831
 01:39:23,276 --> 01:39:25,217
 For now, we're just going to stay
 on the level of
 
-1833
+1832
 01:39:25,297 --> 01:39:27,497
 this is a regularization technique.
 
-1834
+1833
 01:39:27,577 --> 01:39:30,668
 And I added it because
 I'm about to scale up the model quite a bit,
 
-1835
+1834
 01:39:30,758 --> 01:39:32,118
 and I was concerned about overfitting.
 
-1836
+1835
 01:39:33,318 --> 01:39:36,839
 So now when we scroll up to the top,
 we'll see that I changed
 
-1837
+1836
 01:39:36,919 --> 01:39:39,641
 a number of hyperparameters here
 about our neural net.
 
-1838
+1837
 01:39:39,721 --> 01:39:43,222
 So I made the batch size be much larger,
 now a 64.
 
-1839
+1838
 01:39:43,302 --> 01:39:45,463
 I changed the block_size to be 256.
 
-1840
+1839
 01:39:45,543 --> 01:39:48,204
 So previously it was just
 eight characters of context.
 
-1841
+1840
 01:39:48,284 --> 01:39:52,846
 Now it is 256 characters of context
 to predict the 257th.
 
-1842
+1841
 01:39:54,327 --> 01:39:56,188
 I brought down the learning rate
 a little bit,
 
-1843
+1842
 01:39:56,268 --> 01:39:59,429
 because the neural net is now much bigger,
 so I brought down the learning rate.
 
-1844
+1843
 01:40:00,190 --> 01:40:03,851
 The embedding dimension is now 384
 and there are six heads.
 
-1845
+1844
 01:40:03,931 --> 01:40:10,274
 So 384 divide six means that every head
 is 64 dimensional as a standard.
 
-1846
+1845
 01:40:11,054 --> 01:40:13,395
 And then there are going to be
 six layers of that
 
-1847
+1846
 01:40:13,976 --> 01:40:15,436
 and the dropout will be at 0.2.
 
-1848
+1847
 01:40:15,516 --> 01:40:21,379
 So every forward-backward pass,
 20% of all these intermediate calculations
 
-1849
+1848
 01:40:21,459 --> 01:40:23,039
 are disabled and dropped to zero.
 
-1850
+1849
 01:40:24,061 --> 01:40:26,062
 And then I already trained this
 and I ran it,
 
-1851
+1850
 01:40:26,142 --> 01:40:28,783
 so drum roll, how well does it perform?
 
-1852
+1851
 01:40:29,543 --> 01:40:30,784
 So let me just scroll up here.
 
-1853
+1852
 01:40:32,585 --> 01:40:35,806
 We get a validation loss of 1.48,
 
-1854
+1853
 01:40:35,886 --> 01:40:38,227
 which is actually quite a bit
 of an improvement on what we had before,
 
-1855
+1854
 01:40:38,307 --> 01:40:40,448
 which I think was 2.07.
 
-1856
+1855
 01:40:40,528 --> 01:40:43,029
 So we went from 2.07
 all the way down to 1.48
 
-1857
+1856
 01:40:43,109 --> 01:40:46,211
 just by scaling up this neural net
 with the code that we have.
 
-1858
+1857
 01:40:46,291 --> 01:40:49,412
 And this, of course, ran for a lot longer.
 This may be trained for,
 
-1859
+1858
 01:40:49,492 --> 01:40:52,813
 I want to say about 15 minutes
 on my A100 GPU.
 
-1860
+1859
 01:40:52,893 --> 01:40:53,934
 So that's a pretty good GPU.
 
-1861
+1860
 01:40:54,494 --> 01:40:56,075
 And if you don't have a GPU,
 you're not going to be able
 
-1862
+1861
 01:40:56,155 --> 01:40:57,115
 to reproduce this.
 
-1863
+1862
 01:40:57,715 --> 01:41:02,757
 On a CPU, I would not run this on a CPU
 or a MacBook or something like that.
 
-1864
+1863
 01:41:02,837 --> 01:41:05,399
 You'll have to break down
 the number of layers
 
-1865
+1864
 01:41:05,479 --> 01:41:07,279
 and the embedding dimension and so on.
 
-1866
+1865
 01:41:08,421 --> 01:41:11,022
 But in about 15 minutes,
 we can get this kind of a result.
 
-1867
+1866
 01:41:11,102 --> 01:41:15,044
 And I'm printing
 some of the Shakespeare here,
 
-1868
+1867
 01:41:15,124 --> 01:41:18,506
 but what I did also is I printed
 10,000 characters, so a lot more,
 
-1869
+1868
 01:41:18,586 --> 01:41:19,786
 and I wrote them to a file.
 
-1870
+1869
 01:41:20,567 --> 01:41:22,047
 And so here we see some of the outputs.
 
-1871
+1870
 01:41:24,228 --> 01:41:28,170
 So it's a lot more recognizable
 as the input text file.
 
-1872
+1871
 01:41:28,250 --> 01:41:30,831
 So the input text file,
 just for reference, looked like this.
 
-1873
+1872
 01:41:31,751 --> 01:41:34,573
 So there's always, like,
 someone speaking in this manner.
 
-1874
+1873
 01:41:34,653 --> 01:41:38,754
 And our predictions now take on that form.
 
-1875
+1874
 01:41:39,475 --> 01:41:42,776
 Except, of course, they're nonsensical
 when you actually read them.
 
-1876
+1875
 01:41:42,856 --> 01:41:49,820
 So that is, every crimp to be a house.
 Oh, those prepation. We give heed.
 
-1877
+1876
 01:41:49,900 --> 01:41:56,800
 You know.
 Oh ho, send me you mighty lord.
 
-1878
+1877
 01:42:00,743 --> 01:42:03,903
 Anyway, so you can read through this.
 It's nonsensical, of course,
 
-1879
+1878
 01:42:03,983 --> 01:42:07,304
 but this is just a Transformer
 trained on the character level
 
-1880
+1879
 01:42:07,384 --> 01:42:10,185
 for 1 million characters
 that come from Shakespeare.
 
-1881
+1880
 01:42:10,265 --> 01:42:13,785
 So there's sort of, like,
 blabbers on in Shakespeare-like manner.
 
-1882
+1881
 01:42:13,865 --> 01:42:16,186
 But it doesn't, of course,
 make sense at this scale.
 
-1883
+1882
 01:42:17,006 --> 01:42:20,547
 But I think it's still a pretty good
 demonstration of what's possible.
 
-1884
+1883
 01:42:21,647 --> 01:42:27,588
 So now, I think that kind of, like,
 concludes the programming section
 
-1885
+1884
 01:42:27,668 --> 01:42:28,401
 of this video.
 
-1886
+1885
 01:42:28,481 --> 01:42:33,821
-We basically kind of did a pretty good job
+We basically did a pretty good job
 of implementing this Transformer.
 
-1887
+1886
 01:42:33,901 --> 01:42:37,242
 But the picture doesn't exactly match up
 to what we've done.
 
-1888
+1887
 01:42:37,322 --> 01:42:39,863
 So what's going on
 with all these additional parts here?
 
-1889
+1888
 01:42:39,943 --> 01:42:42,024
 So let me finish explaining
 this architecture,
 
-1890
+1889
 01:42:42,104 --> 01:42:43,285
 and why it looks so funky.
 
-1891
+1890
 01:42:44,085 --> 01:42:47,106
 Basically, what's happening here is
 what we implemented here
 
-1892
+1891
 01:42:47,186 --> 01:42:49,267
 is a decoder-only Transformer.
 
-1893
+1892
 01:42:49,347 --> 01:42:52,749
 So there's no component here.
 This part is called the encoder.
 
-1894
+1893
 01:42:52,829 --> 01:42:55,690
 And there's no cross-attention block here.
 
-1895
+1894
 01:42:55,770 --> 01:42:58,971
 Our block only has a self-attention
 and the feed-forward.
 
-1896
+1895
 01:42:59,051 --> 01:43:02,853
 So it is missing
 this third in-between piece here.
 
-1897
+1896
 01:43:02,933 --> 01:43:04,494
 This piece does cross-attention.
 
-1898
+1897
 01:43:04,574 --> 01:43:06,675
 So we don't have it
 and we don't have the encoder.
 
-1899
+1898
 01:43:06,755 --> 01:43:08,115
 We just have the decoder.
 
-1900
+1899
 01:43:08,195 --> 01:43:13,118
 And the reason we have a decoder-only
 is because we are just generating text
 
-1901
+1900
 01:43:13,198 --> 01:43:16,299
 and it's unconditioned on anything.
 We're just blabbering on
 
-1902
+1901
 01:43:16,379 --> 01:43:17,679
 according to a given dataset.
 
-1903
+1902
 01:43:18,281 --> 01:43:21,803
 What makes it a decoder
 is that we are using the triangular mask
 
-1904
+1903
 01:43:21,883 --> 01:43:23,664
 in our Transformer.
 
-1905
+1904
 01:43:23,744 --> 01:43:27,765
 So it has this autoregressive property
 where we can just go and sample from it.
 
-1906
+1905
 01:43:28,546 --> 01:43:32,828
 So the fact that it's using the
 triangular mask to mask out the attention
 
-1907
+1906
 01:43:32,908 --> 01:43:36,069
 makes it a decoder
 and it can be used for language modeling.
 
-1908
+1907
 01:43:36,609 --> 01:43:40,811
 Now, the reason that the original paper
 had an encoder-decoder architecture
 
-1909
+1908
 01:43:40,891 --> 01:43:43,072
 is because it is
 a machine translation paper.
 
-1910
+1909
 01:43:43,152 --> 01:43:45,473
 So it is concerned
 with a different setting.
 
-1911
+1910
 01:43:45,553 --> 01:43:51,376
 It expects some tokens
 that encode, say for example, French.
 
-1912
+1911
 01:43:52,096 --> 01:43:55,318
 And then it is expected
 to decode the translation in English.
 
-1913
+1912
 01:43:56,418 --> 01:43:59,301
 So typically these here
 are special tokens.
 
-1914
+1913
 01:43:59,381 --> 01:44:03,163
 So you are expected to read in this
 and condition on it.
 
-1915
+1914
 01:44:03,243 --> 01:44:06,624
 And then you start off the generation
 with a special token called start.
 
-1916
+1915
 01:44:06,704 --> 01:44:10,066
 So this is a special new token
 that you introduce
 
-1917
+1916
 01:44:10,146 --> 01:44:11,867
 and always place in the beginning.
 
-1918
+1917
 01:44:12,387 --> 01:44:17,149
 And then the network is expected to output
 neural networks are awesome
 
-1919
+1918
 01:44:17,229 --> 01:44:19,730
 and then a special end token
 to finish the generation.
 
-1920
+1919
 01:44:21,051 --> 01:44:25,573
 So this part here will be decoded
 exactly as we've done it.
 
-1921
+1920
 01:44:25,653 --> 01:44:28,374
 Neural networks are awesome,
 will be identical to what we did.
 
-1922
+1921
 01:44:28,915 --> 01:44:33,517
 But unlike what we did,
 they want to condition the generation
 
-1923
+1922
 01:44:33,597 --> 01:44:35,577
 on some additional information.
 
-1924
+1923
 01:44:35,657 --> 01:44:37,538
 And in that case,
 this additional information
 
-1925
+1924
 01:44:37,618 --> 01:44:39,839
 is the French sentence
 that they should be translating.
 
-1926
+1925
 01:44:40,641 --> 01:44:43,942
 So what they do now is
 they bring the encoder.
 
-1927
+1926
 01:44:44,443 --> 01:44:47,604
 Now the encoder reads this part here.
 
-1928
+1927
 01:44:47,684 --> 01:44:50,185
 So we're only going to take
 the part of French
 
-1929
+1928
 01:44:50,265 --> 01:44:54,527
 and we're going to create tokens from it
 exactly as we've seen in our video.
 
-1930
+1929
 01:44:54,607 --> 01:44:57,148
 And we're going to put
 a Transformer on it,
 
-1931
+1930
 01:44:57,228 --> 01:44:59,429
 but there's going to be
 no triangular mask.
 
-1932
+1931
 01:44:59,509 --> 01:45:02,651
 And so all the tokens are allowed to talk
 to each other as much as they want.
 
-1933
+1932
 01:45:02,731 --> 01:45:07,573
 And they're just encoding whatever's
 the content of this French sentence.
 
-1934
+1933
 01:45:08,273 --> 01:45:12,775
 Once they've encoded it,
 they basically come out in the top here.
 
-1935
+1934
 01:45:13,355 --> 01:45:15,777
 And then what happens here
 is in our decoder,
 
-1936
+1935
 01:45:15,857 --> 01:45:20,979
 which does the language modeling,
 there's an additional connection here
 
-1937
+1936
 01:45:21,059 --> 01:45:22,579
 to the outputs of the encoder.
 
-1938
+1937
 01:45:23,421 --> 01:45:26,502
 And that is brought in
 through a cross-attention.
 
-1939
+1938
 01:45:27,043 --> 01:45:30,844
 So the queries are still generated from x,
 but now the keys and the values
 
-1940
+1939
 01:45:30,924 --> 01:45:32,285
 are coming from the side.
 
-1941
+1940
 01:45:32,365 --> 01:45:35,146
 The keys and the values
 are coming from the top
 
-1942
+1941
 01:45:35,226 --> 01:45:38,467
 generated by the nodes
 that came outside of the encoder.
 
-1943
+1942
 01:45:39,088 --> 01:45:41,909
 And those tops,
 the keys and the values there,
 
-1944
+1943
 01:45:41,989 --> 01:45:47,371
 the top of it, feed in on a side
 into every single block of the decoder.
 
-1945
+1944
 01:45:47,451 --> 01:45:50,173
 And so that's why
 there's an additional cross-attention.
 
-1946
+1945
 01:45:50,253 --> 01:45:53,494
 And really what it's doing is
 it's conditioning the decoding,
 
-1947
+1946
 01:45:53,574 --> 01:45:56,715
 not just on the past
 of this current decoding,
 
-1948
+1947
 01:45:56,795 --> 01:46:03,795
 but also on having seen the full,
 fully encoded French prompt, sort of.
 
-1949
+1948
 01:46:05,019 --> 01:46:06,540
 And so it's an encoder-decoder model,
 
-1950
+1949
 01:46:06,620 --> 01:46:08,181
 which is why we have
 those two Transformers,
 
-1951
+1950
 01:46:08,261 --> 01:46:10,301
 an additional block, and so on.
 
-1952
+1951
 01:46:10,381 --> 01:46:13,362
 So we did not do this
 because we have nothing to encode,
 
-1953
+1952
 01:46:13,442 --> 01:46:15,442
 there's no conditioning,
 we just have a text file,
 
-1954
+1953
 01:46:15,522 --> 01:46:16,703
 and we just want to imitate it.
 
-1955
+1954
 01:46:16,783 --> 01:46:19,783
 And that's why we are using
 a decoder-only Transformer,
 
-1956
+1955
 01:46:19,863 --> 01:46:21,564
 exactly as done in GPT.
 
-1957
+1956
 01:46:22,784 --> 01:46:26,005
 Okay, so now I wanted to do
 a very brief walkthrough of nanoGPT,
 
-1958
+1957
 01:46:26,085 --> 01:46:27,405
 which you can find on my GitHub.
 
-1959
+1958
 01:46:27,905 --> 01:46:31,066
 And nanoGPT is basically
 two files of interest.
 
-1960
+1959
 01:46:31,146 --> 01:46:33,646
 There's train.py and model.py.
 
-1961
+1960
 01:46:33,726 --> 01:46:36,927
 train.py is all the boilerplate code
 for training the network.
 
-1962
+1961
 01:46:37,007 --> 01:46:41,068
 It is basically all the stuff
 that we had here is the training loop.
 
-1963
+1962
 01:46:41,888 --> 01:46:43,328
 It's just that it's a lot more complicated
 
-1964
+1963
 01:46:43,408 --> 01:46:46,629
 because we're saving and loading
 checkpoints and pre-trained weights,
 
-1965
+1964
 01:46:46,709 --> 01:46:50,550
 and we are decaying the learning rate
 and compiling the model
 
-1966
+1965
 01:46:50,580 --> 01:46:53,611
 and using distributed training
 across multiple nodes or GPUs.
 
-1967
+1966
 01:46:53,691 --> 01:46:57,272
 So the train.py gets a little bit
 more hairy, complicated,
 
-1968
+1967
 01:46:57,352 --> 01:46:58,692
 there's more options, etc.
 
-1969
+1968
 01:46:59,532 --> 01:47:02,653
 But the model.py
 should look very, very similar
 
-1970
+1969
 01:47:02,733 --> 01:47:06,454
 to what we've done here.
 In fact, the model is almost identical.
 
-1971
+1970
 01:47:07,194 --> 01:47:10,975
 So first, here we have
 the causal self-attention block.
 
-1972
+1971
 01:47:11,055 --> 01:47:13,455
 And all of this should look
 very, very recognizable to you.
 
-1973
+1972
 01:47:13,535 --> 01:47:17,376
 We're producing queries, keys, values,
 we're doing dot products,
 
-1974
+1973
 01:47:17,456 --> 01:47:21,357
 we're masking, applying softmax,
 optionally dropping out.
 
-1975
+1974
 01:47:21,437 --> 01:47:23,658
 And here we are pooling the values.
 
-1976
+1975
 01:47:24,258 --> 01:47:26,758
 What is different here
 is that in our code,
 
-1977
+1976
 01:47:27,639 --> 01:47:31,139
 I have separated out
 the multi-head attention
 
-1978
+1977
 01:47:31,219 --> 01:47:33,003
 into just a single individual head.
 
-1979
+1978
 01:47:33,627 --> 01:47:37,091
 And then here I have multiple heads
 and I explicitly concatenate them.
 
-1980
+1979
 01:47:37,791 --> 01:47:41,252
 Whereas here, all of it is implemented
 in a batched manner
 
-1981
+1980
 01:47:41,332 --> 01:47:43,753
 inside a single causal self-attention.
 
-1982
+1981
 01:47:43,833 --> 01:47:46,533
 And so we don't just have
 a B and a T and a C dimension,
 
-1983
+1982
 01:47:46,613 --> 01:47:49,154
 we also end up with a fourth dimension,
 which is the heads.
 
-1984
+1983
 01:47:49,874 --> 01:47:52,294
 And so it just gets a lot more
 sort of hairy
 
-1985
+1984
 01:47:52,374 --> 01:47:55,375
 because we have four-dimensional
 array tensors now,
 
-1986
+1985
 01:47:55,455 --> 01:47:58,336
 but it is equivalent mathematically.
 
-1987
+1986
 01:47:58,416 --> 01:48:00,676
 So the exact same thing is happening
 as what we have,
 
-1988
+1987
 01:48:00,756 --> 01:48:03,437
 it's just a bit more efficient
 because all the heads
 
-1989
+1988
 01:48:03,517 --> 01:48:05,337
 are now treated
 as a batch dimension as well.
 
-1990
+1989
 01:48:06,698 --> 01:48:08,178
 Then we have the multilayer perceptron.
 
-1991
+1990
 01:48:08,258 --> 01:48:13,159
 It's using the GELU nonlinearity,
 which is defined here instead of ReLU.
 
-1992
+1991
 01:48:13,239 --> 01:48:15,099
 And this is done
 just because OpenAI used it
 
-1993
+1992
 01:48:15,179 --> 01:48:16,760
 and I want to be able
 to load their checkpoints.
 
-1994
+1993
 01:48:18,301 --> 01:48:20,281
 The blocks of the Transformer
 are identical,
 
-1995
+1994
 01:48:20,361 --> 01:48:22,723
 the communicate and the compute phase,
 as we saw.
 
-1996
+1995
 01:48:23,243 --> 01:48:24,784
 And then the GPT will be identical.
 
-1997
+1996
 01:48:24,864 --> 01:48:28,265
 We have the position encodings,
 token encodings, the blocks,
 
-1998
+1997
 01:48:28,345 --> 01:48:31,606
 the LayerNorm at the end,
 the final linear layer.
 
-1999
+1998
 01:48:32,287 --> 01:48:34,428
 And this should look
 all very recognizable.
 
-2000
+1999
 01:48:35,028 --> 01:48:37,249
 And there's a bit more here
 because I'm loading checkpoints
 
-2001
+2000
 01:48:37,329 --> 01:48:38,530
 and stuff like that.
 
-2002
+2001
 01:48:38,610 --> 01:48:41,691
 I'm separating out the parameters
 into those that should be weight decayed
 
-2003
+2002
 01:48:41,771 --> 01:48:42,671
 and those that shouldn't.
 
-2004
+2003
 01:48:44,152 --> 01:48:46,633
 But the generate function
 should also be very, very similar.
 
-2005
+2004
 01:48:46,713 --> 01:48:49,454
 So a few details are different,
 but you should definitely be able
 
-2006
+2005
 01:48:49,534 --> 01:48:53,996
 to look at this file and be able
 to understand a lot of the pieces now.
 
-2007
+2006
 01:48:54,076 --> 01:48:56,057
 So let's now bring things back to ChatGPT.
 
-2008
+2007
 01:48:56,797 --> 01:48:59,559
 What would it look like
 if we wanted to train ChatGPT ourselves?
 
-2009
+2008
 01:48:59,639 --> 01:49:01,619
 And how does it relate
 to what we learned today?
 
-2010
+2009
 01:49:02,451 --> 01:49:04,931
 Well, to train ChatGPT,
 there are roughly two stages.
 
-2011
+2010
 01:49:05,011 --> 01:49:08,992
 First is the pre-training stage
 and then the fine-tuning stage.
 
-2012
+2011
 01:49:09,072 --> 01:49:13,493
 In the pre-training stage, we are training
 on a large chunk of internet
 
-2013
+2012
 01:49:13,573 --> 01:49:18,654
 and just trying to get a first
 decoder-only Transformer to babble text.
 
-2014
+2013
 01:49:18,734 --> 01:49:21,695
 So it's very, very similar
 to what we've done ourselves,
 
-2015
+2014
 01:49:22,355 --> 01:49:25,635
 except we've done like a tiny little baby
 pre-training step.
 
-2016
+2015
 01:49:26,836 --> 01:49:31,577
 And so in our case, this is how you print
 a number of parameters.
 
-2017
+2016
 01:49:31,657 --> 01:49:33,437
 I printed it and it's about 10 million.
 
-2018
+2017
 01:49:33,517 --> 01:49:35,878
 So this Transformer
 that I created here
 
-2019
+2018
 01:49:35,958 --> 01:49:39,738
 to create a little
 Shakespeare Transformer
 
-2020
+2019
 01:49:39,818 --> 01:49:41,579
 was about 10 million parameters.
 
-2021
+2020
 01:49:41,659 --> 01:49:44,959
 Our dataset is roughly
 1 million characters.
 
-2022
+2021
 01:49:45,016 --> 01:49:46,568
 So roughly 1 million tokens.
 
-2023
+2022
 01:49:46,978 --> 01:49:49,522
 But you have to remember
 that OpenAI uses different vocabulary.
 
-2024
+2023
 01:49:49,602 --> 01:49:50,842
 They're not on the character level.
 
-2025
+2024
 01:49:50,922 --> 01:49:54,364
 They use these subword chunks of words.
 
-2026
+2025
 01:49:54,444 --> 01:49:57,826
 And so they have a vocabulary
 of 50,000, roughly, elements.
 
-2027
+2026
 01:49:57,906 --> 01:50:00,487
 And so their sequences
 are a bit more condensed.
 
-2028
+2027
 01:50:01,127 --> 01:50:06,149
 So our dataset, the Shakespeare dataset,
 would be probably around 300,000 tokens
 
-2029
+2028
 01:50:06,229 --> 01:50:08,310
 in the OpenAI vocabulary, roughly.
 
-2030
+2029
 01:50:09,211 --> 01:50:14,213
 So we trained about 10 million
 parameter model on roughly 300,000 tokens.
 
-2031
+2030
 01:50:14,293 --> 01:50:16,349
 Now when you go to the GPT-3 paper,
 
-2032
+2031
 01:50:17,479 --> 01:50:20,959
 and you look at the Transformers
 that they trained
 
-2033
+2032
 01:50:21,824 --> 01:50:24,297
 they trained a number
 of Transformers of different sizes.
 
-2034
+2033
 01:50:24,377 --> 01:50:28,419
 But the biggest Transformer here
 has 175 billion parameters.
 
-2035
+2034
 01:50:28,499 --> 01:50:30,059
 So ours is again 10 million.
 
-2036
+2035
 01:50:30,771 --> 01:50:33,051
 They used this number of layers
 in the Transformer.
 
-2037
+2036
 01:50:33,131 --> 01:50:36,652
 This is the n_embd.
 This is the number of heads.
 
-2038
+2037
 01:50:36,732 --> 01:50:38,472
 And this is the head size.
 
-2039
+2038
 01:50:39,092 --> 01:50:44,114
 And then this is the batch size.
 So ours was 65.
 
-2040
+2039
 01:50:44,194 --> 01:50:45,914
 And the learning rate is similar.
 
-2041
+2040
 01:50:45,994 --> 01:50:50,375
 Now when they trained this Transformer,
 they trained on 300 billion tokens.
 
-2042
+2041
 01:50:50,455 --> 01:50:56,676
 So again, remember ours is about 300,000.
 So this is about a million-fold increase.
 
-2043
+2042
 01:50:56,756 --> 01:50:59,257
 And this number would not be
 even that large by today's standards.
 
-2044
+2043
 01:50:59,337 --> 01:51:01,957
 You'd be going up one trillion and above.
 
-2045
+2044
 01:51:02,598 --> 01:51:06,178
 So they are training
 a significantly larger model
 
-2046
+2045
 01:51:07,359 --> 01:51:11,740
 on a good chunk of the internet.
 And that is the pre-training stage.
 
-2047
+2046
 01:51:11,820 --> 01:51:15,021
 But otherwise, these hyperparameters
 should be fairly recognizable to you.
 
-2048
+2047
 01:51:15,101 --> 01:51:17,562
 And the architecture is actually
 nearly identical
 
-2049
+2048
 01:51:17,642 --> 01:51:19,282
 to what we implemented ourselves.
 
-2050
+2049
 01:51:19,362 --> 01:51:22,863
 But of course, it's a massive
 infrastructure challenge to train this.
 
-2051
+2050
 01:51:22,943 --> 01:51:25,503
 You're talking about typically
 thousands of GPUs
 
-2052
+2051
 01:51:25,583 --> 01:51:29,704
 having to talk to each other
 to train models of this size.
 
-2053
+2052
 01:51:29,784 --> 01:51:31,625
 So that's just the pre-training stage.
 
-2054
+2053
 01:51:31,705 --> 01:51:33,745
 Now, after you complete
 the pre-training stage,
 
-2055
+2054
 01:51:34,385 --> 01:51:38,006
 you don't get something that responds
 to your questions with answers
 
-2056
+2055
 01:51:38,086 --> 01:51:39,967
 and is not helpful and etc.
 
-2057
+2056
 01:51:40,047 --> 01:51:41,707
 You get a document completer.
 
-2058
+2057
 01:51:42,687 --> 01:51:46,908
 So it babbles, but it doesn't
 babble Shakespeare. It babbles internet.
 
-2059
+2058
 01:51:46,988 --> 01:51:49,509
 It will create arbitrary news articles
 and documents
 
-2060
+2059
 01:51:49,589 --> 01:51:52,149
 and it will try to complete documents
 because that's what it's trained for.
 
-2061
+2060
 01:51:52,229 --> 01:51:54,070
 It's trying to complete the sequence.
 
-2062
+2061
 01:51:54,150 --> 01:51:58,091
 So when you give it a question,
 it would just potentially just give you
 
-2063
+2062
 01:51:58,171 --> 01:52:00,232
 more questions.
 It would follow with more questions.
 
-2064
+2063
 01:52:00,312 --> 01:52:04,613
 It will do whatever it looks like
 some close document would do
 
-2065
+2064
 01:52:04,693 --> 01:52:06,493
 in the training data on the internet.
 
-2066
+2065
 01:52:06,573 --> 01:52:09,034
 And so who knows? You're getting
 kind of like undefined behavior.
 
-2067
+2066
 01:52:09,114 --> 01:52:12,894
 It might basically answer
 with two questions with other questions.
 
-2068
+2067
 01:52:12,974 --> 01:52:14,515
 It might ignore your question.
 
-2069
+2068
 01:52:14,595 --> 01:52:16,715
 It might just try
 to complete some news article.
 
-2070
+2069
 01:52:16,795 --> 01:52:19,156
 It's totally unaligned, as we say.
 
-2071
+2070
 01:52:19,776 --> 01:52:24,117
 So the second fine-tuning stage is to
 actually align it to be an assistant.
 
-2072
+2071
 01:52:24,197 --> 01:52:26,177
 And this is the second stage.
 
-2073
+2072
 01:52:26,797 --> 01:52:30,078
 And so this ChatGPT blog post from OpenAI
 talks a little bit
 
-2074
+2073
 01:52:30,158 --> 01:52:31,738
 about how this stage is achieved.
 
-2075
+2074
 01:52:35,259 --> 01:52:37,460
 There's roughly three steps to this stage.
 
-2076
+2075
 01:52:38,001 --> 01:52:40,902
 So what they do here is
 they start to collect training data
 
-2077
+2076
 01:52:40,982 --> 01:52:43,944
 that looks specifically
 like what an assistant would do.
 
-2078
+2077
 01:52:44,024 --> 01:52:45,684
 So there are documents
 that have the format
 
-2079
+2078
 01:52:45,764 --> 01:52:48,426
 where the question is on top
 and then an answer is below.
 
-2080
+2079
 01:52:48,506 --> 01:52:51,207
 And they have a large number of these,
 but probably not
 
-2081
+2080
 01:52:51,287 --> 01:52:52,868
 on the order of the internet.
 
-2082
+2081
 01:52:52,948 --> 01:52:56,349
 This is probably on the order of
 maybe thousands of examples.
 
-2083
+2082
 01:52:56,989 --> 01:53:03,192
 And so they then fine-tune the model
 to basically only focus on documents
 
-2084
+2083
 01:53:03,272 --> 01:53:04,413
 that look like that.
 
-2085
+2084
 01:53:04,493 --> 01:53:06,153
 And so you're starting to slowly align it.
 
-2086
+2085
 01:53:06,233 --> 01:53:08,254
 So it's going to expect
 a question at the top
 
-2087
+2086
 01:53:08,334 --> 01:53:10,215
 and it's going to expect
 to complete the answer.
 
-2088
+2087
 01:53:10,796 --> 01:53:14,577
 And these very, very large models
 are very sample efficient
 
-2089
+2088
 01:53:14,657 --> 01:53:17,278
 during their fine-tuning.
 So this actually somehow works.
 
-2090
+2089
 01:53:17,779 --> 01:53:19,950
 But that's just step one.
 That's just fine-tuning.
 
-2091
+2090
 01:53:20,303 --> 01:53:23,551
 So then they actually have more steps
 where, okay, the second step is
 
-2092
+2091
 01:53:23,631 --> 01:53:25,183
 You let the model respond
 
-2093
+2092
 01:53:25,413 --> 01:53:27,736
 and then different raters
 look at the different responses
 
-2094
+2093
 01:53:27,903 --> 01:53:29,752
 and rank them
 for their preference
 
-2095
+2094
 01:53:29,832 --> 01:53:31,853
 as to which one is better than the other.
 
-2096
+2095
 01:53:31,933 --> 01:53:33,853
 They use that to train the reward model.
 
-2097
+2096
 01:53:33,933 --> 01:53:36,914
 So they can predict basically
 using a different network,
 
-2098
+2097
 01:53:36,994 --> 01:53:42,355
 how much of any candidate response
 would be desirable.
 
-2099
+2098
 01:53:42,875 --> 01:53:44,456
 And then once they have a reward model,
 
-2100
+2099
 01:53:44,536 --> 01:53:48,517
 they run PPO,
 which is a form of policy gradient
 
-2101
+2100
 01:53:48,597 --> 01:53:53,438
 reinforcement learning optimizer
 to fine-tune this sampling policy.
 
-2102
+2101
 01:53:54,038 --> 01:53:58,379
 So that the answers
 that ChatGPT now generates
 
-2103
+2102
 01:53:58,459 --> 01:54:01,179
 are expected to score a high reward
 
-2104
+2103
 01:54:01,259 --> 01:54:02,771
 according to the reward model.
 
-2105
+2104
 01:54:03,685 --> 01:54:06,311
 And so basically there's
 a whole aligning stage here
 
-2106
+2105
 01:54:06,391 --> 01:54:07,571
 or fine-tuning stage.
 
-2107
+2106
 01:54:07,651 --> 01:54:10,192
 It's got multiple steps
 in between there as well.
 
-2108
+2107
 01:54:10,272 --> 01:54:13,313
 And it takes the model
 from being a document completer
 
-2109
+2108
 01:54:13,393 --> 01:54:15,833
 to a question answer.
 
-2110
+2109
 01:54:16,353 --> 01:54:18,294
 And that's like
 a whole separate stage.
 
-2111
+2110
 01:54:18,374 --> 01:54:20,694
 A lot of this data
 is not available publicly.
 
-2112
+2111
 01:54:20,774 --> 01:54:22,575
 It is internal to OpenAI,
 
-2113
+2112
 01:54:22,655 --> 01:54:25,335
 and it's much harder
 to replicate this stage.
 
-2114
+2113
 01:54:26,675 --> 01:54:29,476
 And so that's roughly
 what would give you a ChatGPT.
 
-2115
+2114
 01:54:29,556 --> 01:54:32,377
 And nanoGPT focuses
 on the pre-training stage.
 
-2116
+2115
 01:54:32,457 --> 01:54:34,417
 Okay, and that's everything
 that I wanted to cover today.
 
-2117
+2116
 01:54:34,937 --> 01:54:39,938
 So we trained, to summarize,
 a decoder-only Transformer
 
-2118
+2117
 01:54:40,018 --> 01:54:44,879
 following this famous paper
 "Attention is all you need" from 2017.
 
-2119
+2118
 01:54:44,959 --> 01:54:46,580
 And so that's basically a GPT.
 
-2120
+2119
 01:54:47,141 --> 01:54:51,661
 We trained it on a tiny Shakespeare
 and got sensible results.
 
-2121
+2120
 01:54:52,762 --> 01:54:56,703
 All of the training code
 is roughly 200 lines of code.
 
-2122
+2121
 01:54:57,203 --> 01:55:00,323
 I will be releasing this code base.
 
-2123
+2122
 01:55:00,403 --> 01:55:03,904
 So also it comes
 with all the Git log commits
 
-2124
+2123
 01:55:03,984 --> 01:55:05,444
 along the way as we built it up.
 
-2125
+2124
 01:55:06,785 --> 01:55:10,506
 In addition to this code,
 I'm going to release the notebook,
 
-2126
+2125
 01:55:10,586 --> 01:55:11,766
 of course, the Google Colab.
 
-2127
+2126
 01:55:12,546 --> 01:55:16,807
 And I hope that gave you a sense
 for how you can train these models,
 
-2128
+2127
 01:55:16,887 --> 01:55:18,727
 like say GPT-3, that will be
 
-2129
+2128
 01:55:19,267 --> 01:55:21,688
 architecturally basically identical
 to what we have.
 
-2130
+2129
 01:55:21,768 --> 01:55:24,749
 But they are somewhere between
 10,000 and 1 million times bigger,
 
-2131
+2130
 01:55:24,829 --> 01:55:25,849
 depending on how you count.
 
-2132
+2131
 01:55:26,729 --> 01:55:30,030
 And so that's all I have for now.
 
-2133
+2132
 01:55:30,110 --> 01:55:32,331
 We did not talk about
 any of the fine-tuning stages
 
-2134
+2133
 01:55:32,411 --> 01:55:34,431
 that would typically go on top of this.
 
-2135
+2134
 01:55:34,511 --> 01:55:36,912
 So if you're interested in something
 that's not just language modeling,
 
-2136
+2135
 01:55:36,992 --> 01:55:39,592
 but you actually want to,
 say, perform tasks,
 
-2137
+2136
 01:55:40,453 --> 01:55:42,833
 or you want them to be
 aligned in a specific way,
 
-2138
+2137
 01:55:42,913 --> 01:55:46,454
 or you want to detect sentiment
 or anything like that,
 
-2139
+2138
 01:55:46,534 --> 01:55:49,495
 basically anytime you don't want something
 that's just a document completer,
 
-2140
+2139
 01:55:49,575 --> 01:55:53,335
 you have to complete further stages
 of fine-tuning, which we did not cover.
 
-2141
+2140
 01:55:54,196 --> 01:55:56,476
 And that could be
 simple supervised fine-tuning,
 
-2142
+2141
 01:55:56,556 --> 01:55:58,977
 or it can be something more fancy,
 like we see in ChatGPT,
 
-2143
+2142
 01:55:59,057 --> 01:56:02,337
 where we actually train a reward model
 and then do runs of PPO
 
-2144
+2143
 01:56:02,417 --> 01:56:04,778
 to align it with respect
 to the reward model.
 
-2145
+2144
 01:56:05,338 --> 01:56:07,419
 So there's a lot more
 that can be done on top of it.
 
-2146
+2145
 01:56:07,499 --> 01:56:10,239
 I think for now we're starting to get
 to about two hours mark,
 
-2147
+2146
 01:56:10,319 --> 01:56:13,140
 so I'm going to kind of finish here.
 
-2148
+2147
 01:56:14,426 --> 01:56:15,911
 I hope you enjoyed the lecture.
 
-2149
+2148
 01:56:15,991 --> 01:56:18,439
 And yeah, go forth and transform.
 
-2150
+2149
 01:56:18,519 --> 01:56:20,063
 See you later.
-
