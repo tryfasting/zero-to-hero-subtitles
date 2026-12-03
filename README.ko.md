@@ -12,11 +12,11 @@ YouTube 자동 자막은 내용 자체가 불완전해서 강의를 제대로 �
 
 | # | 강의 | 폴더 | 자막 | 상태 |
 | :--- | :--- | :--- | :--- | :--- |
-| 7 | [Let's build GPT: from scratch, in code, spelled out.](https://www.youtube.com/watch?v=kCc8FmEb1nY) | [`7-lets-build-gpt-from-scratch-in-code-spelled-out/`](./7-lets-build-gpt-from-scratch-in-code-spelled-out/) | [English (`.srt`)](<./7-lets-build-gpt-from-scratch-in-code-spelled-out/7. Let's build GPT： from scratch, in code, spelled out.srt>) | `v0.1` · [변경 이력](./7-lets-build-gpt-from-scratch-in-code-spelled-out/CHANGELOG.md) |
+| 7 | [Let's build GPT: from scratch, in code, spelled out.](https://www.youtube.com/watch?v=kCc8FmEb1nY) | [`7-lets-build-gpt-from-scratch-in-code-spelled-out/`](./7-lets-build-gpt-from-scratch-in-code-spelled-out/) | [영어 다운로드 (`.srt`)](https://github.com/tryfasting/zero-to-hero-subtitles/releases/download/v0.1/7.Let.s.build.GPT.from.scratch.in.code.spelled.out.srt) | `v0.1` · [변경 이력](./7-lets-build-gpt-from-scratch-in-code-spelled-out/CHANGELOG.md) |
 
 ## 사용 방법
 
-1. 위 `.srt` 링크를 열고 **Download raw file**로 받습니다.
+1. 위 표에서 `.srt` 파일을 바로 다운로드합니다.
 2. **YouTube에서 바로 보기**: [Substital](https://substital.com/)이나 [asbplayer](https://github.com/killergerbah/asbplayer) 확장 프로그램으로 영상 위에 불러옵니다.
 3. **로컬 플레이어**: VLC, IINA, mpv 창에 `.srt` 파일을 끌어다 놓습니다.
 

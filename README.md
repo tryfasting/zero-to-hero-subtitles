@@ -12,11 +12,11 @@ YouTube's auto-captions are too incomplete to follow a technical lecture properl
 
 | # | Lecture | Folder | Subtitles | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| 7 | [Let's build GPT: from scratch, in code, spelled out.](https://www.youtube.com/watch?v=kCc8FmEb1nY) | [`7-lets-build-gpt-from-scratch-in-code-spelled-out/`](./7-lets-build-gpt-from-scratch-in-code-spelled-out/) | [English (`.srt`)](<./7-lets-build-gpt-from-scratch-in-code-spelled-out/7. Let's build GPT： from scratch, in code, spelled out.srt>) | `v0.1` · [Changelog](./7-lets-build-gpt-from-scratch-in-code-spelled-out/CHANGELOG.md) |
+| 7 | [Let's build GPT: from scratch, in code, spelled out.](https://www.youtube.com/watch?v=kCc8FmEb1nY) | [`7-lets-build-gpt-from-scratch-in-code-spelled-out/`](./7-lets-build-gpt-from-scratch-in-code-spelled-out/) | [Download EN (`.srt`)](https://github.com/tryfasting/zero-to-hero-subtitles/releases/download/v0.1/7.Let.s.build.GPT.from.scratch.in.code.spelled.out.srt) | `v0.1` · [Changelog](./7-lets-build-gpt-from-scratch-in-code-spelled-out/CHANGELOG.md) |
 
 ## How to Use
 
-1. Click the `.srt` link above and hit **Download raw file**.
+1. Download the `.srt` file from the table above.
 2. **On YouTube**: load the `.srt` over the video with [Substital](https://substital.com/) or [asbplayer](https://github.com/killergerbah/asbplayer).
 3. **Local player**: drop the `.srt` onto VLC, IINA, or mpv.
 
