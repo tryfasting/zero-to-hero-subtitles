@@ -30,7 +30,7 @@ Subtitles for Andrej Karpathy's *Neural Networks: Zero to Hero* lectures, checke
 4. **Audit** : *by LLM*
    - Check terminology, syntax, and consistency across the transcript.
 5. **Review** : *by me*
-   - Speed-watch the lecture with subtitles loaded before release *(pending final pass)*.
+   - Speed-watch the lecture with subtitles loaded before release.
 
 ## Roadmap
 
