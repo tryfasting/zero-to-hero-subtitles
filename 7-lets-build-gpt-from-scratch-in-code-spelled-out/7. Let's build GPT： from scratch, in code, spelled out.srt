@@ -1303,13 +1303,12 @@ train it to make prediction
 at every one of these positions.
 
 274
-00:15:54,207 --> 00:15:59,668
+00:15:54,207 --> 00:15:57,425
 Now, in a chunk of 9 characters,
-there's actually 8 individual examples
 
 275
-00:15:59,748 --> 00:16:00,588
-packed in there.
+00:15:57,601 --> 00:16:00,588
+there's actually 8 individual examples packed in there.
 
 276
 00:16:01,188 --> 00:16:05,769
@@ -4565,7 +4564,7 @@ what is that going to do?
 
 970
 00:55:47,505 --> 00:55:53,807
-Well, softmax is, it's also like  
+Well, softmax is, it's also like
 a normalization operation, right?
 
 971
@@ -10058,3 +10057,4 @@ And yeah, go forth and transform.
 2149
 01:56:18,519 --> 01:56:20,063
 See you later.
+
