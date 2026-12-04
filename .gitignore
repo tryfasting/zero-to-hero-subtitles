@@ -4,5 +4,6 @@ Thumbs.db
 *.bak
 이상 기록.md
 SubtitleEdit-Windows-x64/
+RELEASE_PIPELINE.md
 # WIP Korean subtitles (remove this line when ready to release)
 *.ko.srt
