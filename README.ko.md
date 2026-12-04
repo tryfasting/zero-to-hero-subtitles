@@ -12,7 +12,7 @@ YouTube 자동 자막은 내용 자체가 불완전해서 강의를 제대로 �
 
 | # | 강의 | 폴더 | 자막 | 상태 |
 | :--- | :--- | :--- | :--- | :--- |
-| 7 | [Let's build GPT: from scratch, in code, spelled out.](https://www.youtube.com/watch?v=kCc8FmEb1nY) | [`7-lets-build-gpt-from-scratch-in-code-spelled-out/`](./7-lets-build-gpt-from-scratch-in-code-spelled-out/) | [영어 다운로드 (`.srt`)](https://github.com/tryfasting/zero-to-hero-subtitles/releases/download/subtitles/7-lets-build-gpt-from-scratch-in-code-spelled-out.en.srt) | `v0.1` · [변경 이력](./7-lets-build-gpt-from-scratch-in-code-spelled-out/CHANGELOG.md) |
+| 7 | [Let's build GPT: from scratch, in code, spelled out.](https://www.youtube.com/watch?v=kCc8FmEb1nY) | [`7-lets-build-gpt-from-scratch-in-code-spelled-out/`](./7-lets-build-gpt-from-scratch-in-code-spelled-out/) | [영어 (`.srt`)](https://github.com/tryfasting/zero-to-hero-subtitles/releases/download/subtitles/7-lets-build-gpt-from-scratch-in-code-spelled-out.en.srt) · [한국어 (`.srt`, 검수 중)](https://github.com/tryfasting/zero-to-hero-subtitles/releases/download/subtitles/7-lets-build-gpt-from-scratch-in-code-spelled-out.ko.srt) | `v0.1` · [변경 이력](./7-lets-build-gpt-from-scratch-in-code-spelled-out/CHANGELOG.md) |
 
 ## 사용 방법
 

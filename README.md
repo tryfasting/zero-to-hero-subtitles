@@ -12,7 +12,7 @@ YouTube's auto-captions are too incomplete to follow a technical lecture properl
 
 | # | Lecture | Folder | Subtitles | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| 7 | [Let's build GPT: from scratch, in code, spelled out.](https://www.youtube.com/watch?v=kCc8FmEb1nY) | [`7-lets-build-gpt-from-scratch-in-code-spelled-out/`](./7-lets-build-gpt-from-scratch-in-code-spelled-out/) | [Download EN (`.srt`)](https://github.com/tryfasting/zero-to-hero-subtitles/releases/download/subtitles/7-lets-build-gpt-from-scratch-in-code-spelled-out.en.srt) | `v0.1` · [Changelog](./7-lets-build-gpt-from-scratch-in-code-spelled-out/CHANGELOG.md) |
+| 7 | [Let's build GPT: from scratch, in code, spelled out.](https://www.youtube.com/watch?v=kCc8FmEb1nY) | [`7-lets-build-gpt-from-scratch-in-code-spelled-out/`](./7-lets-build-gpt-from-scratch-in-code-spelled-out/) | [EN (`.srt`)](https://github.com/tryfasting/zero-to-hero-subtitles/releases/download/subtitles/7-lets-build-gpt-from-scratch-in-code-spelled-out.en.srt) · [KO (`.srt`, in review)](https://github.com/tryfasting/zero-to-hero-subtitles/releases/download/subtitles/7-lets-build-gpt-from-scratch-in-code-spelled-out.ko.srt) | `v0.1` · [Changelog](./7-lets-build-gpt-from-scratch-in-code-spelled-out/CHANGELOG.md) |
 
 ## How to Use
 

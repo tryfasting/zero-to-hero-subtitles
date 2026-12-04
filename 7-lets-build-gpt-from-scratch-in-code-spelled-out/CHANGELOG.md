@@ -1,7 +1,9 @@
 # Changelog — Lecture 7 (`7-lets-build-gpt-from-scratch-in-code-spelled-out`)
 
 - **Lecture**: Andrej Karpathy — *Let's build GPT: from scratch, in code, spelled out.* ([YouTube](https://www.youtube.com/watch?v=kCc8FmEb1nY))
-- **File**: [`7. Let's build GPT： from scratch, in code, spelled out.srt`](<./7. Let's build GPT： from scratch, in code, spelled out.srt>)
+- **Files**:
+  - English: [`7. Let's build GPT： from scratch, in code, spelled out.srt`](<./7. Let's build GPT： from scratch, in code, spelled out.srt>) (`v0.1`, full watch-through reviewed)
+  - Korean: [`7. Let's build GPT： from scratch, in code, spelled out.ko.srt`](<./7. Let's build GPT： from scratch, in code, spelled out.ko.srt>) (`2,149` cues · `0` overlaps · `in review`)
 - **Stats**: `2,149` cues · `00:00:00,120` – `01:56:20,063` · `3,614` text lines (`99.3%` at `<= 42` chars, max `48` chars)
 
 ## Verification Checklist (`v0.1`)
